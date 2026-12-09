@@ -1,0 +1,15 @@
+node_modules
+dist
+*.local
+# Nunca versionar variáveis de ambiente (exceto o exemplo sem valores)
+.env
+.env.*
+!.env.example
+# Seed preenchido com e-mails reais (use o .example como modelo)
+supabase/seed/*.sql
+!supabase/seed/*.example.sql
+supabase/.temp
+.vercel
+.DS_Store
+*.tsbuildinfo
+*.zip
