@@ -53,8 +53,8 @@ export interface Avatar {
 
 /** Pontos de partida: um toque e depois é só ajustar. */
 export const IDEAS: { label: string; avatar: Avatar }[] = [
-  { label: 'Ruivo curto', avatar: { skin: 'clara', hair: 'chanel', hairColor: 'ruivo', glasses: 'redondo', beard: 'sem', color: 'verde' } },
-  { label: 'Bem baixinho', avatar: { skin: 'bege', hair: 'raspado', hairColor: 'preto', glasses: 'quadrado', beard: 'sem', color: 'azul' } },
+  { label: 'Ela', avatar: { skin: 'clara', hair: 'chanel', hairColor: 'ruivo', glasses: 'redondo', beard: 'sem', color: 'verde' } },
+  { label: 'Ele', avatar: { skin: 'bege', hair: 'raspado', hairColor: 'preto', glasses: 'quadrado', beard: 'sem', color: 'azul' } },
 ];
 
 /** Confere o que veio do banco (null = ainda não escolheu → mostra a inicial). */

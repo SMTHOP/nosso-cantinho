@@ -63,7 +63,7 @@ export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
           <span className="avatar avatar--big"><AvatarFace avatar={avatar} /></span>
           <div>
             <h2>Seu avatar</h2>
-            <span className="muted small">Comece por uma ideia:</span>
+            <span className="muted small">Começar com:</span>
             <div className="avatar-ideas">
               {IDEAS.map((i) => (
                 <button key={i.label} type="button" className="avatar-chip" onClick={() => setAvatar(i.avatar)}>
