@@ -1,6 +1,7 @@
 import { STAGE_LABEL, STAGE_THRESHOLDS, THIRST_LABEL, type CactusStage, type CactusStatus } from '../../lib/game';
 import { timeAgo, timeUntil } from '../../lib/time';
 import { ActionButton } from '../ActionButton';
+import { CactusName } from './CactusName';
 
 interface Props {
   cactus: CactusStatus;
@@ -8,19 +9,28 @@ interface Props {
   busy: boolean;
   onWater: () => void;
   onSun: () => void;
+  onRename: (name: string) => Promise<boolean>;
 }
 
 const NEXT: Record<CactusStage, CactusStage | null> = { broto: 'pequeno', pequeno: 'medio', medio: 'grande', grande: null };
 
-export function CactusPanel({ cactus, now, busy, onWater, onSun }: Props) {
+export function CactusPanel({ cactus, now, busy, onWater, onSun, onRename }: Props) {
   const next = NEXT[cactus.stage];
   const missing = next ? STAGE_THRESHOLDS[next] - cactus.growth : 0;
+
+  // Uma linha só: quando seca (se encharcado) ou quando é a próxima rega ideal.
+  const nextWater =
+    cactus.is_soggy && cactus.soggy_until
+      ? timeUntil(cactus.soggy_until, now)
+      : cactus.thirst === 'hidratado' && cactus.water_ideal_from
+        ? `em ${timeUntil(cactus.water_ideal_from, now)}`
+        : 'pode regar agora';
 
   function handleWater() {
     // Aviso fofo antes de encharcar: o cacto foi regado há menos de 2 dias.
     if (cactus.thirst === 'hidratado') {
       const ok = window.confirm(
-        `O cacto foi regado ${timeAgo(cactus.last_watered_at!, now)} e precisa de pouca água. Regar mesmo assim?`,
+        `${cactus.name || 'O cacto'} tomou água ${timeAgo(cactus.last_watered_at!, now)} e precisa de pouca água. Regar mesmo assim?`,
       );
       if (!ok) return;
     }
@@ -28,10 +38,13 @@ export function CactusPanel({ cactus, now, busy, onWater, onSun }: Props) {
   }
 
   return (
-    <section className="card">
-      <h2 className="panel-title">
-        🌵 Cacto <span className="muted panel-sub">{STAGE_LABEL[cactus.stage]}{cactus.has_flower ? ' com flor 🌸' : ''}</span>
-      </h2>
+    <>
+      <CactusName
+        name={cactus.name}
+        detail={`${STAGE_LABEL[cactus.stage]}${cactus.has_flower ? ' com flor 🌸' : ''}`}
+        busy={busy}
+        onRename={onRename}
+      />
 
       <ul className="facts">
         <li>
@@ -42,31 +55,15 @@ export function CactusPanel({ cactus, now, busy, onWater, onSun }: Props) {
           <span>Última rega</span>
           <strong>{cactus.last_watered_at ? timeAgo(cactus.last_watered_at, now) : 'nunca'}</strong>
         </li>
-        {cactus.thirst === 'hidratado' && cactus.water_ideal_from && (
-          <li>
-            <span>Próxima rega ideal</span>
-            <strong>em {timeUntil(cactus.water_ideal_from, now)}</strong>
-          </li>
-        )}
-        {cactus.is_soggy && cactus.soggy_until && (
-          <li>
-            <span>Seca em</span>
-            <strong>{timeUntil(cactus.soggy_until, now)}</strong>
-          </li>
-        )}
+        <li>
+          <span>{cactus.is_soggy ? 'Seca em' : 'Próxima rega'}</span>
+          <strong>{nextWater}</strong>
+        </li>
         <li>
           <span>Crescimento</span>
           <strong>{next ? `faltam ${missing} para ${STAGE_LABEL[next].toLowerCase()}` : 'tamanho máximo!'}</strong>
         </li>
-        {!cactus.has_flower && (
-          <li>
-            <span>Regas certinhas seguidas</span>
-            <strong>{cactus.good_streak}</strong>
-          </li>
-        )}
       </ul>
-
-      <p className="muted small">Rega ideal a cada ~3 dias. Sol entre as regas ajuda a crescer mais rápido.</p>
 
       <div className="actions actions--two">
         <ActionButton
@@ -86,6 +83,6 @@ export function CactusPanel({ cactus, now, busy, onWater, onSun }: Props) {
           onClick={onSun}
         />
       </div>
-    </section>
+    </>
   );
 }

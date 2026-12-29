@@ -40,6 +40,7 @@ export interface CactusStatus {
   thirst: CactusThirst;
   water_ideal_from: string | null;
   server_now: string;
+  name?: string | null;
 }
 
 export interface CareLogEntry {
@@ -91,7 +92,7 @@ export const STAGE_THRESHOLDS: Record<CactusStage, number> = { broto: 0, pequeno
 export const THIRST_LABEL: Record<CactusThirst, string> = {
   encharcado: 'Encharcado 💦',
   hidratado: 'Hidratado 💚',
-  pronto: 'Pronto para um golinho 💧',
+  pronto: 'Quer um golinho 💧',
   com_sede: 'Com sede 🥵',
 };
 

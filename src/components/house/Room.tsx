@@ -27,6 +27,7 @@ export function Room({ period, pet, plant, unreadLetters = 0, onLetterClick }: P
     <svg
       className={`room room--${period}`}
       viewBox="0 0 400 300"
+      preserveAspectRatio="xMidYMax slice"
       role="img"
       aria-label={night ? 'A casinha à noite, com o abajur aceso' : 'A casinha durante o dia'}
     >

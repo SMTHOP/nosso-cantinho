@@ -427,3 +427,56 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
   font: inherit; background: none; border: none; cursor: pointer;
   color: var(--primary-dark); text-decoration: underline; padding: 0.4rem 0.6rem;
 }
+
+/* ================= Casinha em uma tela só ================= */
+.casinha {
+  /* Altura que sobra para o cômodo depois do topo, do bloco e do menu. */
+  --room: max(175px, calc(100dvh - var(--tabbar) - 356px - env(safe-area-inset-top)));
+  gap: 0.6rem; margin: -0.75rem auto -0.4rem;
+  /* Em telas largas e baixas (PC), estreita em vez de cortar o cenário. */
+  width: min(100%, max(380px, var(--room) * 4 / 3));
+}
+.casinha .room-card { aspect-ratio: 4 / 3; max-height: var(--room); width: 100%; }
+.casinha .room { height: 100%; }
+
+.care-card { padding: 0.6rem 0.8rem 0.8rem; }
+.segments { display: flex; gap: 0.25rem; background: #f7e8e1; border-radius: 999px; padding: 0.25rem; margin-bottom: 0.7rem; }
+.segment {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 40px;
+  display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+  font: inherit; font-size: 0.88rem; color: var(--muted); padding: 0 0.6rem;
+  background: transparent; border: none; border-radius: 999px; cursor: pointer;
+  transition: background 0.2s ease;
+}
+.segment[aria-selected='true'] { background: #fff; color: var(--text); font-weight: 650; box-shadow: 0 1px 5px rgb(181 131 141 / 0.25); }
+.segment:focus-visible { outline: 3px solid rgb(229 152 155 / 0.6); }
+.segment-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.segment-dot { position: absolute; top: 3px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #b5545c; box-shadow: 0 0 0 2px #fff; }
+
+.care-panels { display: grid; }
+.care-panel { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; visibility: hidden; }
+.care-panel.is-active { visibility: visible; }
+.care-panel > .actions { margin-top: auto; }
+.care-card .panel-title { font-size: 1rem; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.care-card .panel-title .link-btn { font-size: 0.8rem; font-weight: 400; padding: 0.2rem 0.4rem; }
+.care-hint { margin: 0 0 0.5rem; }
+
+.care-card .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.7rem; }
+.care-card .stat-head { flex-direction: column; font-size: 0.8rem; }
+.care-card .stat-track { height: 9px; }
+.care-card .action-btn { min-height: 72px; padding: 0.45rem 0.2rem; align-content: center; }
+.care-card .action-emoji { font-size: 1.35rem; line-height: 1.2; }
+.care-card .action-label { font-size: 0.8rem; }
+
+.care-card .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; }
+.care-card .facts li { flex-direction: column; gap: 0; font-size: 0.85rem; }
+.care-card .facts span { font-size: 0.75rem; }
+.care-card .facts strong { text-align: left; }
+
+/* O histórico rola dentro do bloco, sem esticar a tela. */
+#panel-cuidados { overflow-y: auto; contain: size; }
+
+.name-form { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
+.name-form input { flex: 1; min-width: 0; padding: 0.4rem 0.7rem; font-size: 16px; }
+.name-form .btn { padding: 0.45rem 0.9rem; }
+.name-form .link-btn { font-size: 0.85rem; padding: 0.3rem; }

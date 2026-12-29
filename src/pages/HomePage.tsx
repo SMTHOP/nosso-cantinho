@@ -4,12 +4,13 @@ import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
-import type { LogAction, Mood, Note, Paper, PetAction, Species } from '../lib/game';
+import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
 import { notifyNewNote, refreshPush } from '../lib/push';
 import { isToday } from '../lib/time';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { LogoutButton } from '../components/LogoutButton';
 import { Room } from '../components/house/Room';
+import { CareCard } from '../components/house/CareCard';
 import { PetSprite } from '../components/pet/PetSprite';
 import { PetPanel } from '../components/pet/PetPanel';
 import { AdoptPet } from '../components/pet/AdoptPet';
@@ -150,7 +151,7 @@ export function HomePage() {
     >
       {home.error && <p className="form-error">{home.error}</p>}
 
-      <div className="tab-panel" hidden={pathname !== '/'}>
+      <div className="tab-panel casinha" hidden={pathname !== '/'}>
         <div className="room-card">
           <Room
             period={period}
@@ -172,24 +173,51 @@ export function HomePage() {
           />
         </div>
 
-        {adopted && pet ? (
-          <PetPanel pet={pet} now={now} busy={busy} onAction={(_a, rpc) => run(rpc)} />
-        ) : (
-          <AdoptPet
-            pet={pet}
-            myId={me.id}
-            partnerName={partnerName}
-            busy={busy}
-            onPropose={(species: Species, name: string) => run('propose_pet', { p_species: species, p_name: name })}
-            onAccept={() => run('accept_pet')}
-          />
-        )}
-
-        {cactus && (
-          <CactusPanel cactus={cactus} now={now} busy={busy} onWater={() => run('water_cactus')} onSun={() => run('sun_cactus')} />
-        )}
-
-        <CareLog entries={home.log} names={names} myId={me.id} now={localNow} />
+        <CareCard
+          tabs={[
+            {
+              id: 'pet',
+              label: adopted && pet ? pet.name : 'Pet',
+              emoji: (adopted && SPECIES.find((x) => x.id === pet?.species)?.emoji) || '🐾',
+              alert: adopted && pet && ['com_fome', 'sonolento', 'tristinho'].includes(pet.mood) ? 'precisa de cuidado' : null,
+              content:
+                adopted && pet ? (
+                  <PetPanel pet={pet} now={now} busy={busy} onAction={(_a, rpc) => run(rpc)} />
+                ) : (
+                  <AdoptPet
+                    pet={pet}
+                    myId={me.id}
+                    partnerName={partnerName}
+                    busy={busy}
+                    onPropose={(species: Species, name: string) => run('propose_pet', { p_species: species, p_name: name })}
+                    onAccept={() => run('accept_pet')}
+                  />
+                ),
+            },
+            {
+              id: 'cacto',
+              label: cactus?.name || 'Cacto',
+              emoji: '🌵',
+              alert: cactus && ['pronto', 'com_sede'].includes(cactus.thirst) ? 'quer água' : null,
+              content: cactus && (
+                <CactusPanel
+                  cactus={cactus}
+                  now={now}
+                  busy={busy}
+                  onWater={() => run('water_cactus')}
+                  onSun={() => run('sun_cactus')}
+                  onRename={(name) => run('name_cactus', { p_name: name })}
+                />
+              ),
+            },
+            {
+              id: 'cuidados',
+              label: 'Diário',
+              emoji: '📜',
+              content: <CareLog entries={home.log} names={names} myId={me.id} now={localNow} />,
+            },
+          ]}
+        />
       </div>
 
       <div className="tab-panel" hidden={pathname !== '/bilhetes'}>

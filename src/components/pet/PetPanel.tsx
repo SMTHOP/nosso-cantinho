@@ -1,4 +1,4 @@
-import { MOOD_LABEL, PET_ACTIONS, SPECIES, type PetAction, type PetStatus } from '../../lib/game';
+import { MOOD_LABEL, PET_ACTIONS, type PetAction, type PetStatus } from '../../lib/game';
 import { isFuture, timeUntil } from '../../lib/time';
 import { ActionButton } from '../ActionButton';
 import { StatBar } from './StatBar';
@@ -11,13 +11,12 @@ interface Props {
 }
 
 export function PetPanel({ pet, now, busy, onAction }: Props) {
-  const emoji = SPECIES.find((s) => s.id === pet.species)?.emoji;
   const sleeping = pet.is_sleeping && isFuture(pet.sleeping_until, now);
 
   return (
-    <section className="card">
+    <>
       <h2 className="panel-title">
-        {emoji} {pet.name} <span className="muted panel-sub">está {MOOD_LABEL[pet.mood]}</span>
+        {pet.name} <span className="muted panel-sub">está {MOOD_LABEL[pet.mood]}</span>
       </h2>
 
       <div className="stats">
@@ -27,7 +26,7 @@ export function PetPanel({ pet, now, busy, onAction }: Props) {
       </div>
 
       {sleeping && (
-        <p className="muted small">💤 Acorda em {timeUntil(pet.sleeping_until!, now)}. Carinho pode, bem de levinho.</p>
+        <p className="muted small care-hint">💤 Acorda em {timeUntil(pet.sleeping_until!, now)}. Carinho pode!</p>
       )}
 
       <div className="actions">
@@ -44,6 +43,6 @@ export function PetPanel({ pet, now, busy, onAction }: Props) {
           />
         ))}
       </div>
-    </section>
+    </>
   );
 }

@@ -59,6 +59,8 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261210000400_hardening.sql` | reforço: tabelas/funções futuras nascem fechadas; pente-fino de privilégios |
 | `20261229000500_pet_tranquilo.sql` | pet mais tranquilo: uma visita por dia basta |
 | `20261229000600_push.sql` | notificações de bilhetinho: aparelhos, chave de envio e RPCs |
+| `20261229000700_comida_dura_mais.sql` | barriguinha cai mais devagar e 8 h entre refeições |
+| `20261229000800_nome_do_cacto.sql` | o cacto pode ter nome (`name_cactus`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -153,12 +155,12 @@ você é do casal, aplica o cooldown e calcula os valores. Nada de UPDATE direto
 
 **Pet**: escolhido a dois (um sugere espécie e nome, o outro aceita).
 Atributos de 0 a 100, sempre "quanto maior, melhor": barriguinha, felicidade e
-energia. Eles caem devagar com o tempo (−1,25, −0,8 e −1 por hora), calculados a
+energia. Eles caem devagar com o tempo (−0,8, −0,8 e −1 por hora), calculados a
 partir de timestamps, sem cron. Sem morte: no pior caso o pet fica tristinho.
 
 | Ação | Cooldown | Efeito |
 |---|---|---|
-| Alimentar | 2 h | barriguinha +60, felicidade +5 (recusa se já está cheio) |
+| Alimentar | 8 h | barriguinha +60, felicidade +5 (recusa se já está cheio) |
 | Brincar | 1 h | felicidade +25, energia −10, barriguinha −5 (recusa se muito cansado) |
 | Carinho | 10 min | felicidade +15 (pode até dormindo) |
 | Dormir | 6 h | energia +50, dorme 8 h (recusa se sem sono) |

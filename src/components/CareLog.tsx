@@ -10,8 +10,8 @@ interface Props {
 
 export function CareLog({ entries, names, myId, now }: Props) {
   return (
-    <section className="card">
-      <h2 className="panel-title">📜 Últimos cuidados</h2>
+    <>
+      <h2 className="panel-title">Últimos cuidados</h2>
       {entries.length === 0 ? (
         <p className="muted">Nada por aqui ainda. Que tal começar com um carinho?</p>
       ) : (
@@ -25,6 +25,6 @@ export function CareLog({ entries, names, myId, now }: Props) {
           ))}
         </ul>
       )}
-    </section>
+    </>
   );
 }
