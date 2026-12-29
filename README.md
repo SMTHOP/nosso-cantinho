@@ -57,6 +57,8 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261209000200_pet_cactus.sql` | pet, cacto e histórico; RPCs do jogo com cooldown; views de leitura; RLS; Realtime |
 | `20261209000300_moods_notes.sql` | humor do dia e bilhetinhos; RPCs `set_mood`, `send_note`, `mark_note_read`, `delete_note`; RLS; Realtime |
 | `20261210000400_hardening.sql` | reforço: tabelas/funções futuras nascem fechadas; pente-fino de privilégios |
+| `20261229000500_pet_tranquilo.sql` | pet mais tranquilo: uma visita por dia basta |
+| `20261229000600_push.sql` | notificações de bilhetinho: aparelhos, chave de envio e RPCs |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -87,7 +89,16 @@ A migration da Fase 2 adiciona `pets`, `cacti` e `care_log` à publicação
 deve listar `pets`, `cacti`, `care_log`, `moods` e `notes`. O Realtime respeita o RLS: cada pessoa só recebe
 eventos do próprio casal.
 
-### 7. Conferir a segurança
+### 7. Publicar a função das notificações
+Em **Edge Functions → Deploy a new function → Via Editor**, dê o nome
+`avisar-bilhete`, cole `supabase/functions/avisar-bilhete/index.ts` e publique.
+Deixe a verificação de JWT ligada. Não há segredos para cadastrar: a chave de
+envio (VAPID) é criada no primeiro uso e fica no schema `private`.
+
+No iPhone (iOS 16.4+), as notificações só funcionam com o site adicionado à Tela
+de Início. Se o endereço do site mudar, atualize `SITE` no topo da função.
+
+### 8. Conferir a segurança
 Veja o checklist completo em [`SECURITY.md`](SECURITY.md). Em resumo:
 
 - `supabase/tests/teste_intruso.sql`: cole no SQL Editor (depois de criar uma 3ª
@@ -142,15 +153,15 @@ você é do casal, aplica o cooldown e calcula os valores. Nada de UPDATE direto
 
 **Pet**: escolhido a dois (um sugere espécie e nome, o outro aceita).
 Atributos de 0 a 100, sempre "quanto maior, melhor": barriguinha, felicidade e
-energia. Eles caem devagar com o tempo (−3, −2 e −2,5 por hora), calculados a
+energia. Eles caem devagar com o tempo (−1,25, −0,8 e −1 por hora), calculados a
 partir de timestamps, sem cron. Sem morte: no pior caso o pet fica tristinho.
 
 | Ação | Cooldown | Efeito |
 |---|---|---|
-| Alimentar | 2 h | barriguinha +35, felicidade +5 (recusa se já está cheio) |
+| Alimentar | 2 h | barriguinha +60, felicidade +5 (recusa se já está cheio) |
 | Brincar | 1 h | felicidade +25, energia −10, barriguinha −5 (recusa se muito cansado) |
-| Carinho | 10 min | felicidade +8 (pode até dormindo) |
-| Dormir | 6 h | energia +50, dorme 30 min (recusa se sem sono) |
+| Carinho | 10 min | felicidade +15 (pode até dormindo) |
+| Dormir | 6 h | energia +50, dorme 8 h (recusa se sem sono) |
 
 **Cacto**: rega ideal entre 2 e 5 dias (≈ a cada 3). Regar antes de 2 dias
 deixa ele **encharcado** por 24 h, sem perder o crescimento. Pôr no sol (a cada
@@ -180,11 +191,13 @@ src/
   components/cactus/      cacto em SVG e painel
   components/mood/        escolha do humor do dia
   components/notes/       bilhetinhos e cartinha aberta
-  components/             botões, avatares, histórico, toast
+  components/             abas, botões, avatares, histórico, toast
   hooks/useHome.ts        lê o estado e assina o Realtime
+  lib/push.ts             liga/desliga as notificações neste aparelho
   lib/game.ts             tipos e textos (as regras ficam no Postgres)
 supabase/
   migrations/             todo o SQL versionado (rodar em ordem)
+  functions/              Edge Function que envia as notificações
   seed/                   modelo do seed do casal
   tests/audit_rls.sql     auditoria de RLS (somente leitura)
   tests/teste_intruso.sql prova que uma 3ª conta não acessa nada

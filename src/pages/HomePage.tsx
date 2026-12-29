@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
-import type { LogAction, Note, Paper, PetAction, Species } from '../lib/game';
+import type { LogAction, Mood, Note, Paper, PetAction, Species } from '../lib/game';
+import { notifyNewNote, refreshPush } from '../lib/push';
+import { isToday } from '../lib/time';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { LogoutButton } from '../components/LogoutButton';
 import { Room } from '../components/house/Room';
@@ -18,6 +21,8 @@ import { Toast, type ToastMessage } from '../components/Toast';
 import { MoodPicker } from '../components/mood/MoodPicker';
 import { NotesPanel } from '../components/notes/NotesPanel';
 import { LetterModal } from '../components/notes/LetterModal';
+import { PushCard } from '../components/notes/PushCard';
+import { TabBar } from '../components/TabBar';
 
 interface Anim {
   action: LogAction;
@@ -25,6 +30,8 @@ interface Anim {
 }
 
 export function HomePage() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { loading, error, me, partner } = useCouple();
   const home = useHome(me?.couple_id);
   const localNow = useNow(30_000);
@@ -42,6 +49,31 @@ export function HomePage() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0); // com chaves: em navegadores novos o scrollTo devolve uma Promise
+  }, [pathname]);
+
+  // Renova o registro de avisos e escuta o toque na notificação (service worker).
+  const myId = me?.id;
+  useEffect(() => {
+    if (!myId) return;
+    refreshPush();
+    const onMessage = (e: MessageEvent) => e.data?.type === 'open' && navigate(e.data.path);
+    navigator.serviceWorker?.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMessage);
+  }, [myId, navigate]);
+
+  const showToast = useCallback((text: string, ok: boolean) => setToast({ id: Date.now(), text, ok }), []);
+
+  // Bilhete novo com o app aberto: avisa na tela também.
+  const newestReceived = home.notes.find((n) => n.author_id !== myId && !n.read_at)?.id ?? 0;
+  const lastReceived = useRef<number | null>(null);
+  useEffect(() => {
+    if (home.loading) return;
+    if (lastReceived.current !== null && newestReceived > lastReceived.current) showToast('Chegou um bilhetinho! 💌', true);
+    lastReceived.current = Math.max(lastReceived.current ?? 0, newestReceived);
+  }, [home.loading, newestReceived, showToast]);
+
   const { callRpc } = home;
   const run = useCallback(
     async (fn: string, args?: Record<string, unknown>): Promise<boolean> => {
@@ -52,6 +84,15 @@ export function HomePage() {
       return res.ok;
     },
     [callRpc],
+  );
+
+  const sendNote = useCallback(
+    async (body: string, paper: Paper) => {
+      const ok = await run('send_note', { p_body: body, p_paper: paper });
+      if (ok) notifyNewNote();
+      return ok;
+    },
+    [run],
   );
 
   // Abrir uma cartinha recebida marca como lida (só o destinatário consegue).
@@ -90,68 +131,92 @@ export function HomePage() {
   const oldestUnread = unread[unread.length - 1];
   const cactusAnim = anim && ['water', 'water_soggy', 'sun'].includes(anim.action) ? (anim.action as 'water') : null;
 
+  const partnerName = partner?.display_name ?? 'a outra pessoa';
+  const partnerMood = home.moods.find((m) => m.user_id === partner?.id);
+  const todayEmoji = (m: Mood | null | undefined) => (m && isToday(m.set_at, localNow) ? m.emoji : null);
+
+  // As três abas ficam montadas (só escondidas): trocar de aba não perde o
+  // bilhete que está sendo escrito nem recarrega nada.
   return (
-    <Shell>
-      <div className="room-card">
-        <Room
-          period={period}
-          unreadLetters={unread.length}
-          onLetterClick={() => oldestUnread && openLetter(oldestUnread)}
-          pet={adopted && pet ? <PetSprite species={pet.species} mood={pet.mood} anim={petAnim} animKey={anim?.key} /> : null}
-          plant={
-            cactus ? (
-              <CactusSprite
-                stage={cactus.stage}
-                thirst={cactus.thirst}
-                hasFlower={cactus.has_flower}
-                inSun={cactus.in_sun}
-                anim={cactusAnim}
-                animKey={anim?.key}
-              />
-            ) : null
-          }
+    <Shell
+      tabs={
+        <TabBar
+          unread={unread.length}
+          myMood={todayEmoji(myMood)}
+          partnerMood={todayEmoji(partnerMood)}
+          partnerName={partnerName}
+        />
+      }
+    >
+      {home.error && <p className="form-error">{home.error}</p>}
+
+      <div className="tab-panel" hidden={pathname !== '/'}>
+        <div className="room-card">
+          <Room
+            period={period}
+            unreadLetters={unread.length}
+            onLetterClick={() => oldestUnread && openLetter(oldestUnread)}
+            pet={adopted && pet ? <PetSprite species={pet.species} mood={pet.mood} anim={petAnim} animKey={anim?.key} /> : null}
+            plant={
+              cactus ? (
+                <CactusSprite
+                  stage={cactus.stage}
+                  thirst={cactus.thirst}
+                  hasFlower={cactus.has_flower}
+                  inSun={cactus.in_sun}
+                  anim={cactusAnim}
+                  animKey={anim?.key}
+                />
+              ) : null
+            }
+          />
+        </div>
+
+        {adopted && pet ? (
+          <PetPanel pet={pet} now={now} busy={busy} onAction={(_a, rpc) => run(rpc)} />
+        ) : (
+          <AdoptPet
+            pet={pet}
+            myId={me.id}
+            partnerName={partnerName}
+            busy={busy}
+            onPropose={(species: Species, name: string) => run('propose_pet', { p_species: species, p_name: name })}
+            onAccept={() => run('accept_pet')}
+          />
+        )}
+
+        {cactus && (
+          <CactusPanel cactus={cactus} now={now} busy={busy} onWater={() => run('water_cactus')} onSun={() => run('sun_cactus')} />
+        )}
+
+        <CareLog entries={home.log} names={names} myId={me.id} now={localNow} />
+      </div>
+
+      <div className="tab-panel" hidden={pathname !== '/bilhetes'}>
+        <PushCard partnerName={partnerName} onMessage={showToast} />
+        <NotesPanel
+          notes={home.notes}
+          myId={me.id}
+          partnerName={partnerName}
+          now={localNow}
+          busy={busy}
+          onSend={sendNote}
+          onOpen={openLetter}
+          onDelete={(n) => window.confirm('Apagar este bilhete para os dois?') && run('delete_note', { p_note_id: n.id })}
         />
       </div>
 
-      <Avatars me={me} partner={partner} moods={home.moods} now={localNow} />
-      <MoodPicker
-        key={myMood?.set_at ?? 'none'}
-        myMood={myMood}
-        now={localNow}
-        busy={busy}
-        onSave={(emoji, phrase) => run('set_mood', { p_emoji: emoji, p_phrase: phrase || null })}
-      />
-      {home.error && <p className="form-error">{home.error}</p>}
-
-      {adopted && pet ? (
-        <PetPanel pet={pet} now={now} busy={busy} onAction={(_a, rpc) => run(rpc)} />
-      ) : (
-        <AdoptPet
-          pet={pet}
-          myId={me.id}
-          partnerName={partner?.display_name ?? 'a outra pessoa'}
+      <div className="tab-panel" hidden={pathname !== '/humor'}>
+        <Avatars me={me} partner={partner} moods={home.moods} now={localNow} />
+        <MoodPicker
+          key={myMood?.set_at ?? 'none'}
+          myMood={myMood}
+          now={localNow}
           busy={busy}
-          onPropose={(species: Species, name: string) => run('propose_pet', { p_species: species, p_name: name })}
-          onAccept={() => run('accept_pet')}
+          onSave={(emoji, phrase) => run('set_mood', { p_emoji: emoji, p_phrase: phrase || null })}
         />
-      )}
+      </div>
 
-      {cactus && (
-        <CactusPanel cactus={cactus} now={now} busy={busy} onWater={() => run('water_cactus')} onSun={() => run('sun_cactus')} />
-      )}
-
-      <NotesPanel
-        notes={home.notes}
-        myId={me.id}
-        partnerName={partner?.display_name ?? 'a outra pessoa'}
-        now={localNow}
-        busy={busy}
-        onSend={(body: string, paper: Paper) => run('send_note', { p_body: body, p_paper: paper })}
-        onOpen={openLetter}
-        onDelete={(n) => window.confirm('Apagar este bilhete para os dois?') && run('delete_note', { p_note_id: n.id })}
-      />
-
-      <CareLog entries={home.log} names={names} myId={me.id} now={localNow} />
       {openNote && (
         <LetterModal
           note={openNote}
@@ -165,7 +230,7 @@ export function HomePage() {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, tabs }: { children: ReactNode; tabs?: ReactNode }) {
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -173,6 +238,7 @@ function Shell({ children }: { children: ReactNode }) {
         <LogoutButton />
       </header>
       <main className="content">{children}</main>
+      {tabs}
     </div>
   );
 }

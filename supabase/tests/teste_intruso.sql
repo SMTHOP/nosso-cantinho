@@ -85,6 +85,12 @@ begin
     ['intruso', 'exec', 'RPC send_note',         'select public.send_note(''hack'')'],
     ['intruso', 'exec', 'RPC mark_note_read',    format('select public.mark_note_read(%s)', nota)],
     ['intruso', 'exec', 'RPC delete_note',       format('select public.delete_note(%s)', nota)],
+    ['intruso', 'exec', 'RPC save_push_subscription',   format('select public.save_push_subscription(%L, %L, %L)', 'https://web.push.apple.com/x', repeat('A', 87), repeat('a', 22))],
+    ['intruso', 'exec', 'RPC remove_push_subscription', 'select public.remove_push_subscription(''x'')'],
+    ['intruso', 'exec', 'RPC push_claim_note (só servidor)',  format('select public.push_claim_note(%L)', membro)],
+    ['intruso', 'exec', 'RPC push_own_devices (só servidor)', format('select public.push_own_devices(%L)', membro)],
+    ['intruso', 'exec', 'RPC push_keys (só servidor)',        'select public.push_keys_get_or_create()'],
+    ['intruso', 'exec', 'ler aparelhos (private)',            'select 1 from private.push_subscriptions'],
     ['intruso', 'exec', 'função privada is_couple_member', format('select 1 where private.is_couple_member(%L)', casal)],
     -- visitante sem login (anon): nada
     ['anon', 'count', 'ler couples',   'select count(*) from public.couples'],

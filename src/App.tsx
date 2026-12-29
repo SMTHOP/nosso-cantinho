@@ -11,7 +11,12 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
+            {/* Uma página só: as abas trocam o endereço sem recarregar a casinha. */}
+            <Route element={<HomePage />}>
+              <Route path="/" />
+              <Route path="/bilhetes" />
+              <Route path="/humor" />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -40,6 +40,10 @@ Todas as tabelas do schema `public` têm RLS **ativo**. Nenhuma política usa
 - ✅ Tabelas e funções **criadas no futuro** nascem sem acesso para `anon`/`authenticated`
   (migration `…0400_hardening.sql`).
 - ✅ Todo o SQL está versionado em `supabase/migrations/`.
+- ✅ Notificações: aparelhos e chave de envio ficam em `private.push_subscriptions` e
+  `private.push_keys` (fora da API). As RPCs `push_*` são só do `service_role`.
+- ✅ O aviso não leva o texto do bilhete, só sai com bilhete novo de verdade e só para
+  serviços de push conhecidos.
 
 ## 2. Teste do terceiro usuário (intruso)
 
