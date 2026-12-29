@@ -7,8 +7,12 @@ interface Props {
   pet?: ReactNode;
   /** Desenhado no parapeito da janela (o cacto). */
   plant?: ReactNode;
-  /** Bilhetinhos ainda não lidos por quem está vendo (aparecem como cartinhas). */
+  /** O pet está acordado e pode entregar as cartinhas? Dormindo, elas ficam ao lado dele. */
+  petAwake?: boolean;
+  /** Bilhetinhos ainda não lidos por quem está vendo. */
   unreadLetters?: number;
+  /** Bilhete mais novo: quando muda, o pet faz uma nova entrega. */
+  newestLetter?: number;
   onLetterClick?: () => void;
 }
 
@@ -19,8 +23,9 @@ const SKY: Record<DayPeriod, [string, string]> = {
 };
 
 /** A sala da casinha, toda em SVG. viewBox 400×300. */
-export function Room({ period, pet, plant, unreadLetters = 0, onLetterClick }: Props) {
+export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLetter, onLetterClick }: Props) {
   const night = period === 'night';
+  const delivering = unreadLetters > 0 && !!pet && !!petAwake;
   const [skyTop, skyBottom] = SKY[period];
 
   return (
@@ -125,20 +130,52 @@ export function Room({ period, pet, plant, unreadLetters = 0, onLetterClick }: P
       {night && <rect width="400" height="300" className="night-shade" />}
       {night && <circle cx="366" cy="110" r="60" fill="url(#lamp-glow)" opacity="0.6" />}
 
-      <g transform="translate(200 268)">{pet}</g>
-
-      {unreadLetters > 0 && <Letters count={unreadLetters} onClick={onLetterClick} />}
+      <g transform="translate(200 268)">
+        {delivering ? <Courier key={newestLetter} pet={pet} count={unreadLetters} onClick={onLetterClick} /> : pet}
+        {unreadLetters > 0 && !delivering && (
+          <g transform="translate(-58 -10)">
+            <LetterButton className="letters" count={unreadLetters} onClick={onLetterClick}>
+              <Envelopes count={unreadLetters} />
+            </LetterButton>
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
 
-/** Pilha de cartinhas no chão. Clicável e acessível por teclado. */
-function Letters({ count, onClick }: { count: number; onClick?: () => void }) {
-  const shown = Math.min(count, 3);
+/**
+ * O pet some pela esquerda, volta correndo com a cartinha na boca e espera.
+ * Tocar nele (ou na carta) abre o bilhete.
+ */
+function Courier({ pet, count, onClick }: { pet: ReactNode; count: number; onClick?: () => void }) {
+  return (
+    <LetterButton className="courier" count={count} onClick={onClick}>
+      <g className="courier-run">
+        <g className="courier-flip">
+          <g className="courier-step">
+            {pet}
+            <g className="courier-letter">
+              <Envelopes count={count} />
+            </g>
+          </g>
+        </g>
+      </g>
+      <g className="courier-say">
+        <path d="M-92 -112 h52 a9 9 0 0 1 9 9 v10 a9 9 0 0 1 -9 9 h-3 l5 9 l-14 -9 h-40 a9 9 0 0 1 -9 -9 v-10 a9 9 0 0 1 9 -9 z" fill="#fff" stroke="#eedcd3" />
+        <text x="-66" y="-97.5" textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="700" fill="#4a3f45">
+          Pra você!
+        </text>
+      </g>
+    </LetterButton>
+  );
+}
+
+/** Área que abre o bilhete mais antigo: clicável e acessível por teclado. */
+function LetterButton({ className, count, onClick, children }: { className: string; count: number; onClick?: () => void; children: ReactNode }) {
   return (
     <g
-      className="letters"
-      transform="translate(70 238)"
+      className={className}
       role="button"
       tabIndex={0}
       aria-label={count === 1 ? 'Abrir bilhetinho novo' : `Abrir bilhetinhos (${count} novos)`}
@@ -150,9 +187,19 @@ function Letters({ count, onClick }: { count: number; onClick?: () => void }) {
         }
       }}
     >
+      {children}
+    </g>
+  );
+}
+
+/** Uma a três cartinhas empilhadas, com o total quando há mais de uma. */
+function Envelopes({ count }: { count: number }) {
+  const shown = Math.min(count, 3);
+  return (
+    <g>
       <rect x="-26" y="-22" width="62" height="50" fill="transparent" />
       {Array.from({ length: shown }, (_, i) => (
-        <g key={i} transform={`translate(${i * 5} ${-i * 6}) rotate(${(i - 1) * 6})`}>
+        <g key={i} transform={`translate(${(i - shown + 1) * 4} ${(i - shown + 1) * 3}) rotate(${(i - shown + 1) * -7})`}>
           <rect x="-18" y="-12" width="36" height="24" rx="3" fill="#fffaf7" stroke="#e5989b" strokeWidth="1.5" />
           <path d="M-18 -11 L0 3 L18 -11" fill="none" stroke="#e5989b" strokeWidth="1.5" />
           {i === shown - 1 && (
@@ -161,8 +208,8 @@ function Letters({ count, onClick }: { count: number; onClick?: () => void }) {
         </g>
       ))}
       {count > 1 && (
-        <g transform="translate(26 -24)">
-          <circle r="9" fill="#e5989b" />
+        <g transform="translate(19 -12)">
+          <circle r="9" fill="#b5545c" stroke="#fff" strokeWidth="1.5" />
           <text textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
             {count}
           </text>

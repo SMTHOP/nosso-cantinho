@@ -116,7 +116,17 @@ export function HomePage() {
     },
     [run, setMyAvatar],
   );
-  const closeLetter = useCallback(() => setOpenNote(null), []);
+  // Ao guardar um bilhete recebido, o pet comemora a entrega com coraçõezinhos.
+  const [cheer, setCheer] = useState(0);
+  const closeLetter = useCallback(() => {
+    if (openNote && openNote.author_id !== me?.id) setCheer((n) => n + 1);
+    setOpenNote(null);
+  }, [openNote, me?.id]);
+  useEffect(() => {
+    if (!cheer) return;
+    const t = window.setTimeout(() => setCheer(0), 1800);
+    return () => window.clearTimeout(t);
+  }, [cheer]);
 
   if (loading || (me && home.loading)) return <LoadingScreen text="Arrumando a casinha…" />;
 
@@ -138,7 +148,8 @@ export function HomePage() {
   const { pet, cactus } = home;
   const adopted = pet?.status === 'adopted';
   const names = Object.fromEntries([me, partner].filter(Boolean).map((p) => [p!.id, p!.display_name]));
-  const petAnim = anim && ['feed', 'play', 'pet', 'sleep'].includes(anim.action) ? (anim.action as PetAction) : null;
+  const careAnim = anim && ['feed', 'play', 'pet', 'sleep'].includes(anim.action) ? (anim.action as PetAction) : null;
+  const petAnim = careAnim ?? (cheer ? 'pet' : null);
   const myMood = home.moods.find((m) => m.user_id === me.id) ?? null;
   const unread = home.notes.filter((n) => n.author_id !== me.id && !n.read_at);
   const oldestUnread = unread[unread.length - 1];
@@ -167,9 +178,11 @@ export function HomePage() {
         <div className="room-card">
           <Room
             period={period}
+            petAwake={adopted && !pet?.is_sleeping}
             unreadLetters={unread.length}
+            newestLetter={unread[0]?.id}
             onLetterClick={() => oldestUnread && openLetter(oldestUnread)}
-            pet={adopted && pet ? <PetSprite species={pet.species} mood={pet.mood} anim={petAnim} animKey={anim?.key} /> : null}
+            pet={adopted && pet ? <PetSprite species={pet.species} mood={pet.mood} anim={petAnim} animKey={careAnim ? anim?.key : cheer ? -cheer : undefined} /> : null}
             plant={
               cactus ? (
                 <CactusSprite

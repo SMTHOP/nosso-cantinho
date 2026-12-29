@@ -514,3 +514,21 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 .avatar-swatch:focus-visible, .avatar-chip:focus-visible, .avatar-option:focus-visible { outline: 3px solid rgb(229 152 155 / 0.6); outline-offset: 1px; }
 .avatar-buttons { flex-wrap: nowrap; }
 .avatar-buttons .btn-primary { flex: 1; }
+
+/* ================= Entrega das cartinhas ================= */
+.courier { cursor: pointer; outline: none; }
+.courier:focus-visible .courier-letter { filter: drop-shadow(0 0 3px var(--primary-dark)); }
+/* Parado no fim: carta na boca e balãozinho (é também o que aparece sem animações). */
+.courier-letter { transform: translate(0, -31px) rotate(-4deg); }
+.courier-run { animation: courier-run 3s ease-in-out; }
+.courier-flip { animation: courier-flip 3s step-end; }
+.courier-step { animation: courier-step 0.26s ease-in-out 10; }
+.courier-letter { animation: courier-letter 3s step-end, courier-offer 1.6s ease-in-out 3.2s infinite; }
+.courier-say { animation: courier-say 3.4s ease-out; }
+
+@keyframes courier-run { 0% { transform: translateX(0); } 32%, 40% { transform: translateX(-250px); } 82% { transform: translateX(0); } }
+@keyframes courier-flip { 0% { transform: scaleX(-1); } 36% { transform: scaleX(1); } }
+@keyframes courier-step { 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes courier-letter { 0% { opacity: 0; } 36% { opacity: 1; } }
+@keyframes courier-offer { 50% { transform: translate(0, -34px) rotate(3deg); } }
+@keyframes courier-say { 0%, 88% { opacity: 0; } }
