@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BEARDS, COLORS, GLASSES, HAIRS, HAIR_COLORS, IDEAS, SKINS, type Avatar } from '../../lib/avatar';
+import { BEARDS, COLORS, GLASSES, HAIRS, HAIR_COLORS, BASES, SKINS, guessBase, type Avatar, type Base } from '../../lib/avatar';
 import { AvatarFace } from './AvatarFace';
 
 interface Props {
@@ -11,7 +11,9 @@ interface Props {
 
 /** Montador do avatar: a prévia fica fixa no topo enquanto as opções rolam. */
 export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
-  const [avatar, setAvatar] = useState<Avatar>(current ?? IDEAS[0].avatar);
+  const [base, setBase] = useState<Base>(current ? guessBase(current) : 'ela');
+  const [avatar, setAvatar] = useState<Avatar>(current ?? BASES.ela.start);
+  const [touched, setTouched] = useState(!!current);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,8 +23,14 @@ export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  function pick<K extends keyof Avatar>(part: K, options: Record<Avatar[K], { label: string; color?: string }>, face?: boolean) {
-    return (Object.keys(options) as Avatar[K][]).map((id) => {
+  /** Sem nada personalizado, carrega o modelo; senão mantém as escolhas (e tira a barba dela). */
+  function changeBase(next: Base) {
+    setBase(next);
+    setAvatar((a) => (!touched ? BASES[next].start : next === 'ela' ? { ...a, beard: 'sem' } : a));
+  }
+
+  function pick<K extends keyof Avatar>(part: K, options: Record<Avatar[K], { label: string; color?: string }>, faces?: Avatar[K][]) {
+    return (faces ?? (Object.keys(options) as Avatar[K][])).map((id) => {
       const { label, color } = options[id];
       return (
         <button
@@ -32,14 +40,17 @@ export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
           aria-checked={avatar[part] === id}
           aria-label={label}
           title={label}
-          className={color ? 'avatar-swatch' : face ? 'avatar-option' : 'avatar-chip'}
-          onClick={() => setAvatar((a) => ({ ...a, [part]: id }))}
+          className={color ? 'avatar-swatch' : faces ? 'avatar-option' : 'avatar-chip'}
+          onClick={() => {
+            setTouched(true);
+            setAvatar((a) => ({ ...a, [part]: id }));
+          }}
         >
           {color ? (
             <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill={color} /></svg>
           ) : (
             <>
-              {face && <AvatarFace avatar={{ ...avatar, [part]: id }} />}
+              {faces && <AvatarFace avatar={{ ...avatar, [part]: id }} />}
               <span>{label}</span>
             </>
           )}
@@ -63,11 +74,10 @@ export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
           <span className="avatar avatar--big"><AvatarFace avatar={avatar} /></span>
           <div>
             <h2>Seu avatar</h2>
-            <span className="muted small">Começar com:</span>
-            <div className="avatar-ideas">
-              {IDEAS.map((i) => (
-                <button key={i.label} type="button" className="avatar-chip" onClick={() => setAvatar(i.avatar)}>
-                  {i.label}
+            <div className="avatar-ideas" role="radiogroup" aria-label="Opções para">
+              {(Object.keys(BASES) as Base[]).map((id) => (
+                <button key={id} type="button" role="radio" aria-checked={base === id} className="avatar-chip" onClick={() => changeBase(id)}>
+                  {BASES[id].label}
                 </button>
               ))}
             </div>
@@ -76,10 +86,14 @@ export function AvatarEditor({ current, busy, onSave, onClose }: Props) {
 
         <div className="avatar-parts">
           <Part label="Tom de pele">{pick('skin', SKINS)}</Part>
-          <Part label="Cabelo" grid>{pick('hair', HAIRS, true)}</Part>
+          <Part label="Cabelo" grid>{pick('hair', HAIRS, BASES[base].hairs)}</Part>
           <Part label="Cor do cabelo">{pick('hairColor', HAIR_COLORS)}</Part>
           <Part label="Óculos">{pick('glasses', GLASSES)}</Part>
-          <Part label="Barba">{pick('beard', BEARDS)}</Part>
+          {base === 'ele' && (
+            <Part label="Barba" grid>
+              {pick('beard', BEARDS, ['sem', 'rala', 'cheia', 'bigode'])}
+            </Part>
+          )}
           <Part label="Cor favorita">{pick('color', COLORS)}</Part>
         </div>
 

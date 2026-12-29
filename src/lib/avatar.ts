@@ -51,11 +51,26 @@ export interface Avatar {
   color: keyof typeof COLORS;
 }
 
-/** Pontos de partida: um toque e depois é só ajustar. */
-export const IDEAS: { label: string; avatar: Avatar }[] = [
-  { label: 'Ela', avatar: { skin: 'clara', hair: 'chanel', hairColor: 'ruivo', glasses: 'redondo', beard: 'sem', color: 'verde' } },
-  { label: 'Ele', avatar: { skin: 'bege', hair: 'raspado', hairColor: 'preto', glasses: 'quadrado', beard: 'sem', color: 'azul' } },
-];
+export type Base = 'ela' | 'ele';
+
+/** Ela / Ele: ponto de partida e quais cortes aparecem primeiro. Barba só em "ele". */
+export const BASES: Record<Base, { label: string; hairs: Avatar['hair'][]; start: Avatar }> = {
+  ela: {
+    label: 'Ela',
+    hairs: ['chanel', 'joaozinho', 'medio', 'longo', 'cacheado', 'coque', 'curto', 'raspado', 'careca'],
+    start: { skin: 'clara', hair: 'chanel', hairColor: 'ruivo', glasses: 'redondo', beard: 'sem', color: 'verde' },
+  },
+  ele: {
+    label: 'Ele',
+    hairs: ['raspado', 'curto', 'joaozinho', 'cacheado', 'careca', 'medio', 'longo', 'coque', 'chanel'],
+    start: { skin: 'bege', hair: 'raspado', hairColor: 'preto', glasses: 'quadrado', beard: 'sem', color: 'azul' },
+  },
+};
+
+/** Ao reabrir um avatar salvo, deduz qual conjunto de opções mostrar. */
+export function guessBase(a: Avatar): Base {
+  return a.beard !== 'sem' || ['raspado', 'curto', 'careca'].includes(a.hair) ? 'ele' : 'ela';
+}
 
 /** Confere o que veio do banco (null = ainda não escolheu → mostra a inicial). */
 export function parseAvatar(value: unknown): Avatar | null {

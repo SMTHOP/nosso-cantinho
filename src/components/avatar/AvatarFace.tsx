@@ -1,6 +1,8 @@
+import { useId } from 'react';
 import { COLORS, HAIR_COLORS, SKINS, type Avatar } from '../../lib/avatar';
 
 const LINE = '#4a3f45';
+const HEAD = 'M27 48 C27 30 37 24 50 24 S73 30 73 48 C73 66 63 76 50 76 S27 66 27 48 Z';
 
 /** Rostinho em SVG (100×100). O recorte redondo vem do CSS. */
 export function AvatarFace({ avatar }: { avatar: Avatar }) {
@@ -19,8 +21,7 @@ export function AvatarFace({ avatar }: { avatar: Avatar }) {
       {/* cabeça */}
       <circle cx="26.5" cy="53" r="5" fill={skin} />
       <circle cx="73.5" cy="53" r="5" fill={skin} />
-      <path d="M27 48 C27 30 37 24 50 24 S73 30 73 48 C73 66 63 76 50 76 S27 66 27 48 Z" fill={skin} />
-      <Beard style={avatar.beard} fill={hair} />
+      <path d={HEAD} fill={skin} />
       {/* rosto */}
       <circle cx="41" cy="52" r="2.7" fill={LINE} />
       <circle cx="59" cy="52" r="2.7" fill={LINE} />
@@ -28,7 +29,8 @@ export function AvatarFace({ avatar }: { avatar: Avatar }) {
       <circle cx="60" cy="51" r="0.9" fill="#fff" />
       <ellipse cx="34.5" cy="59.5" rx="4" ry="2.5" fill="#ee7f86" opacity="0.45" />
       <ellipse cx="65.5" cy="59.5" rx="4" ry="2.5" fill="#ee7f86" opacity="0.45" />
-      <path d="M44.5 63 q5.5 5.5 11 0" stroke={LINE} strokeWidth="2" fill="none" strokeLinecap="round" />
+      <Beard style={avatar.beard} fill={hair} />
+      <path d="M45.5 65.2 q4.5 3.8 9 0" stroke={LINE} strokeWidth="2" fill="none" strokeLinecap="round" />
       <HairFront style={avatar.hair} fill={hair} />
       <Glasses style={avatar.glasses} />
     </svg>
@@ -85,16 +87,56 @@ function HairFront({ style, fill }: { style: Avatar['hair']; fill: string }) {
   }
 }
 
+// Da costeleta ao queixo, com bigode e a boca aparecendo (o segundo traço é o vão da boca).
+const BEARD_SHAPE =
+  'M27 49 C27.2 66 35 80 50 80 S72.8 66 73 49 C71.4 52 71 56 69.4 60 C67.4 64.4 63.4 64.6 60.4 62 C57.6 59.6 53.4 58.8 50 60.6 C46.6 58.8 42.4 59.6 39.6 62 C36.6 64.6 32.6 64.4 30.6 60 C29 56 28.6 52 27 49 Z' +
+  'M42.8 64.6 C45 63.4 47.6 63 50 63.4 C52.4 63 55 63.4 57.2 64.6 C56 69 53.4 70.4 50 70.4 S44 69 42.8 64.6 Z';
+
 function Beard({ style, fill }: { style: Avatar['beard']; fill: string }) {
-  if (style === 'sem') return null;
-  if (style === 'bigode') return <path d="M50 58.5 C46 56 40 58 39 62 C44 63 48 62 50 60.5 C52 62 56 63 61 62 C60 58 54 56 50 58.5 Z" fill={fill} />;
-  return (
-    <path
-      d="M27.2 52 C28 68 38 77.5 50 77.5 S72 68 72.8 52 C70.5 58 67 59.5 61 58.5 C56 57 53 58.5 50 58.5 S44 57 39 58.5 C33 59.5 29.5 58 27.2 52 Z"
-      fill={fill}
-      opacity={style === 'rala' ? 0.32 : 0.95}
-    />
-  );
+  const id = `barba${useId().replace(/\W/g, '')}`;
+  switch (style) {
+    case 'sem':
+      return null;
+    case 'bigode':
+      return (
+        <path
+          d="M50 59.4 C47.6 57.2 43.4 57.6 41 60 C39.6 61.4 38 61.8 36.6 61 C37.4 64 41 65 44.4 64 C46.8 63.4 48.8 62.4 50 61.2 C51.2 62.4 53.2 63.4 55.6 64 C59 65 62.6 64 63.4 61 C62 61.8 60.4 61.4 59 60 C56.6 57.6 52.4 57.2 50 59.4 Z"
+          fill={fill}
+        />
+      );
+    case 'rala': // sombra suave + fiozinhos soltos, sem passar do contorno do rosto
+      return (
+        <g clipPath={`url(#${id})`}>
+          <clipPath id={id}>
+            <path d={HEAD} />
+          </clipPath>
+          <path d={BEARD_SHAPE} fillRule="evenodd" fill={fill} opacity="0.2" />
+          <path
+            d="M30.5 58 l.4 1.3 M32 62 l.5 1.3 M35.2 64.6 l.4 1.3 M34.6 68.4 l.6 1.1 M38.6 66.2 l.4 1.2 M38.4 70.4 l.7 1 M41.4 69.2 l.5 1.2 M42.6 73 l.7 .9 M46 71.8 l.4 1.2 M47.6 74.2 l.3 1 M50 72 v1.3 M52.4 74.2 l-.3 1 M54 71.8 l-.4 1.2 M57.4 73 l-.7 .9 M58.6 69.2 l-.5 1.2 M61.6 70.4 l-.7 1 M61.4 66.2 l-.4 1.2 M65.4 68.4 l-.6 1.1 M64.8 64.6 l-.4 1.3 M68 62 l-.5 1.3 M69.5 58 l-.4 1.3 M43 60.6 l-.6 .8 M46.4 60.2 l-.4 .9 M53.6 60.2 l.4 .9 M57 60.6 l.6 .8"
+            stroke={fill}
+            strokeWidth="0.8"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.5"
+          />
+        </g>
+      );
+    case 'cheia': // clareada e com fios, para não virar uma mancha
+      return (
+        <>
+          <path d={BEARD_SHAPE} fillRule="evenodd" fill={fill} />
+          <path d={BEARD_SHAPE} fillRule="evenodd" fill="#fff" opacity="0.13" />
+          <path
+            d="M31.5 64 q1 4 3.6 7 M36.4 67.4 q1.2 3.6 4 6 M42 71.6 q1 2.4 3 4.2 M50 73 v4 M58 71.6 q-1 2.4 -3 4.2 M63.6 67.4 q-1.2 3.6 -4 6 M68.5 64 q-1 4 -3.6 7"
+            stroke="#fff"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.28"
+          />
+        </>
+      );
+  }
 }
 
 function Glasses({ style }: { style: Avatar['glasses'] }) {
