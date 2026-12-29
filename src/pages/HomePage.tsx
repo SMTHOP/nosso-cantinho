@@ -148,7 +148,8 @@ export function HomePage() {
   const { pet, cactus } = home;
   const adopted = pet?.status === 'adopted';
   const names = Object.fromEntries([me, partner].filter(Boolean).map((p) => [p!.id, p!.display_name]));
-  const careAnim = anim && ['feed', 'play', 'pet', 'sleep'].includes(anim.action) ? (anim.action as PetAction) : null;
+  // Ao acordar, ele dá os mesmos pulinhos da brincadeira.
+  const careAnim = anim?.action === 'wake' ? 'play' : anim && ['feed', 'play', 'pet', 'sleep'].includes(anim.action) ? (anim.action as PetAction) : null;
   const petAnim = careAnim ?? (cheer ? 'pet' : null);
   const myMood = home.moods.find((m) => m.user_id === me.id) ?? null;
   const unread = home.notes.filter((n) => n.author_id !== me.id && !n.read_at);

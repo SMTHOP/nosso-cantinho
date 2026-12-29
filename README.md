@@ -62,6 +62,7 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261229000700_comida_dura_mais.sql` | barriguinha cai mais devagar e 8 h entre refeições |
 | `20261229000800_nome_do_cacto.sql` | o cacto pode ter nome (`name_cactus`) |
 | `20261229000900_avatares.sql` | avatares desenhados (`set_avatar`) |
+| `20261229001000_acordar_pet.sql` | acordar o pet antes da hora (`wake_pet`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -165,6 +166,7 @@ partir de timestamps, sem cron. Sem morte: no pior caso o pet fica tristinho.
 | Brincar | 1 h | felicidade +25, energia −10, barriguinha −5 (recusa se muito cansado) |
 | Carinho | 10 min | felicidade +15 (pode até dormindo) |
 | Dormir | 6 h | energia +50, dorme 8 h (recusa se sem sono) |
+| Acordar | — | encerra a soneca; a energia ganha fica |
 
 **Cacto**: rega ideal entre 2 e 5 dias (≈ a cada 3). Regar antes de 2 dias
 deixa ele **encharcado** por 24 h, sem perder o crescimento. Pôr no sol (a cada

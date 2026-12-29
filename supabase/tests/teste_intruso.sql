@@ -77,6 +77,7 @@ begin
     ['intruso', 'exec', 'RPC play_with_pet',     'select public.play_with_pet()'],
     ['intruso', 'exec', 'RPC cuddle_pet',        'select public.cuddle_pet()'],
     ['intruso', 'exec', 'RPC put_pet_to_sleep',  'select public.put_pet_to_sleep()'],
+    ['intruso', 'exec', 'RPC wake_pet',          'select public.wake_pet()'],
     ['intruso', 'exec', 'RPC water_cactus',      'select public.water_cactus()'],
     ['intruso', 'exec', 'RPC sun_cactus',        'select public.sun_cactus()'],
     ['intruso', 'exec', 'RPC name_cactus',       'select public.name_cactus(''Hack'')'],

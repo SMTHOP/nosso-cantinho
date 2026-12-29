@@ -5,7 +5,7 @@ export type PetMood = 'dormindo' | 'com_fome' | 'sonolento' | 'tristinho' | 'fel
 export type PetAction = 'feed' | 'play' | 'pet' | 'sleep';
 export type CactusStage = 'broto' | 'pequeno' | 'medio' | 'grande';
 export type CactusThirst = 'encharcado' | 'hidratado' | 'pronto' | 'com_sede';
-export type LogAction = PetAction | 'propose' | 'adopt' | 'water' | 'water_soggy' | 'sun';
+export type LogAction = PetAction | 'wake' | 'propose' | 'adopt' | 'water' | 'water_soggy' | 'sun';
 
 export interface PetStatus {
   couple_id: string;
@@ -104,6 +104,7 @@ export const LOG_TEXT: Record<LogAction, string> = {
   play: 'brincou com o pet 🧶',
   pet: 'fez carinho 🤲',
   sleep: 'colocou o pet pra dormir 🌙',
+  wake: 'acordou o pet ☀️',
   water: 'regou o cacto 💧',
   water_soggy: 'regou demais o cacto 💦',
   sun: 'colocou o cacto no sol ☀️',

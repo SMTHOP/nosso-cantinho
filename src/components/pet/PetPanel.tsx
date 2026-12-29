@@ -7,7 +7,7 @@ interface Props {
   pet: PetStatus;
   now: number;
   busy: boolean;
-  onAction: (action: PetAction, rpc: string) => void;
+  onAction: (action: PetAction | 'wake', rpc: string) => void;
 }
 
 export function PetPanel({ pet, now, busy, onAction }: Props) {
@@ -26,18 +26,22 @@ export function PetPanel({ pet, now, busy, onAction }: Props) {
       </div>
 
       <div className="actions">
-        {PET_ACTIONS.map((a) => (
-          <ActionButton
-            key={a.id}
-            emoji={a.emoji}
-            label={a.label}
-            now={now}
-            busy={busy}
-            readyAt={pet[a.readyKey] as string | null}
-            disabledReason={sleeping && a.id !== 'pet' ? 'dormindo' : null}
-            onClick={() => onAction(a.id, a.rpc)}
-          />
-        ))}
+        {PET_ACTIONS.map((a) =>
+          sleeping && a.id === 'sleep' ? (
+            <ActionButton key={a.id} emoji="☀️" label="Acordar" now={now} busy={busy} onClick={() => onAction('wake', 'wake_pet')} />
+          ) : (
+            <ActionButton
+              key={a.id}
+              emoji={a.emoji}
+              label={a.label}
+              now={now}
+              busy={busy}
+              readyAt={pet[a.readyKey] as string | null}
+              disabledReason={sleeping && a.id !== 'pet' ? 'dormindo' : null}
+              onClick={() => onAction(a.id, a.rpc)}
+            />
+          ),
+        )}
       </div>
     </>
   );
