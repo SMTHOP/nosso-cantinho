@@ -31,8 +31,7 @@ export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLe
   return (
     <svg
       className={`room room--${period}`}
-      viewBox="0 0 400 300"
-      preserveAspectRatio="xMidYMax slice"
+      viewBox="0 14 400 278" /* sem as sobras de teto e de chão */
       role="img"
       aria-label={night ? 'A casinha à noite, com o abajur aceso' : 'A casinha durante o dia'}
     >
@@ -68,7 +67,7 @@ export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLe
             </g>
           </g>
         )}
-        {period === 'dusk' && <circle cx="58" cy="96" r="20" fill="#ffc98a" opacity="0.9" />}
+        {period === 'dusk' && <circle cx="58" cy="82" r="20" fill="#ffc98a" opacity="0.9" />}
         {night && (
           <g>
             <path d="M88 16 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22 z" fill="#fdf3c4" />

@@ -78,8 +78,8 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.8rem 1rem;
-  padding-top: max(0.8rem, env(safe-area-inset-top));
+  padding: 0.6rem 1rem;
+  padding-top: max(0.6rem, env(safe-area-inset-top));
 }
 .brand { font-weight: 650; }
 .content { flex: 1; padding: 1rem; display: grid; align-content: start; gap: 1rem; max-width: 560px; width: 100%; margin: 0 auto; }
@@ -374,7 +374,7 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 
 /* ================= Fase 5: abas e notificações ================= */
 [hidden] { display: none !important; }
-.app-shell { --tabbar: calc(68px + env(safe-area-inset-bottom)); }
+.app-shell { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
 .tab-panel { display: grid; gap: 1rem; }
 .app-shell:has(.tabbar) .content { padding-bottom: calc(var(--tabbar) + 1rem); }
 
@@ -386,7 +386,7 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
   box-shadow: 0 -4px 20px rgb(181 131 141 / 0.12);
 }
 .tab {
-  flex: 1; max-width: 200px; min-height: 68px;
+  flex: 1; max-width: 200px; min-height: 62px;
   display: grid; place-items: center; align-content: center; gap: 0.2rem;
   color: var(--muted); text-decoration: none; font-size: 0.8rem;
   -webkit-tap-highlight-color: transparent;
@@ -431,18 +431,17 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 /* ================= Casinha em uma tela só ================= */
 .casinha {
   /* Altura que sobra para o cômodo depois do topo, do bloco e do menu. */
-  --room: max(175px, calc(100dvh - var(--tabbar) - 356px - env(safe-area-inset-top)));
-  gap: 0.6rem; margin: -0.75rem auto -0.4rem;
-  /* Em telas largas e baixas (PC), estreita em vez de cortar o cenário. */
-  width: min(100%, max(380px, var(--room) * 4 / 3));
+  --room: calc(100dvh - var(--tabbar) - 322px - env(safe-area-inset-top));
+  gap: 0.5rem; margin: -0.95rem auto -0.5rem;
+  /* O cômodo aparece sempre inteiro: se faltar altura, a coluna estreita um pouco. */
+  width: min(100%, max(340px, var(--room) * 400 / 278));
 }
-.casinha .room-card { aspect-ratio: 4 / 3; max-height: var(--room); width: 100%; }
-.casinha .room { height: 100%; }
+.casinha .room-card { aspect-ratio: 400 / 278; width: 100%; }
 
-.care-card { padding: 0.6rem 0.8rem 0.8rem; }
-.segments { display: flex; gap: 0.25rem; background: #f7e8e1; border-radius: 999px; padding: 0.25rem; margin-bottom: 0.7rem; }
+.care-card { padding: 0.5rem 0.7rem 0.65rem; }
+.segments { display: flex; gap: 0.25rem; background: #f7e8e1; border-radius: 999px; padding: 0.2rem; margin-bottom: 0.5rem; }
 .segment {
-  position: relative; flex: 1 1 auto; min-width: 0; min-height: 40px;
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 38px;
   display: flex; align-items: center; justify-content: center; gap: 0.3rem;
   font: inherit; font-size: 0.88rem; color: var(--muted); padding: 0 0.6rem;
   background: transparent; border: none; border-radius: 999px; cursor: pointer;
@@ -459,12 +458,11 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 .care-panel > .actions { margin-top: auto; }
 .care-card .panel-title { font-size: 1rem; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
 .care-card .panel-title .link-btn { font-size: 0.8rem; font-weight: 400; padding: 0.2rem 0.4rem; }
-.care-hint { margin: 0 0 0.5rem; }
 
-.care-card .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.7rem; }
+.care-card .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.6rem; }
 .care-card .stat-head { flex-direction: column; font-size: 0.8rem; }
 .care-card .stat-track { height: 9px; }
-.care-card .action-btn { min-height: 72px; padding: 0.45rem 0.2rem; align-content: center; }
+.care-card .action-btn { min-height: 64px; padding: 0.3rem 0.2rem; gap: 0.05rem; align-content: center; }
 .care-card .action-emoji { font-size: 1.35rem; line-height: 1.2; }
 .care-card .action-label { font-size: 0.8rem; }
 

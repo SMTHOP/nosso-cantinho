@@ -16,7 +16,7 @@ export function PetPanel({ pet, now, busy, onAction }: Props) {
   return (
     <>
       <h2 className="panel-title">
-        {pet.name} <span className="muted panel-sub">está {MOOD_LABEL[pet.mood]}</span>
+        {pet.name} <span className="muted panel-sub">está {MOOD_LABEL[pet.mood]}{sleeping && ` · acorda em ${timeUntil(pet.sleeping_until!, now)}`}</span>
       </h2>
 
       <div className="stats">
@@ -24,10 +24,6 @@ export function PetPanel({ pet, now, busy, onAction }: Props) {
         <StatBar label="Felicidade" emoji="💖" value={pet.happiness} tone="joy" />
         <StatBar label="Energia" emoji="⚡" value={pet.energy} tone="energy" />
       </div>
-
-      {sleeping && (
-        <p className="muted small care-hint">💤 Acorda em {timeUntil(pet.sleeping_until!, now)}. Carinho pode!</p>
-      )}
 
       <div className="actions">
         {PET_ACTIONS.map((a) => (
