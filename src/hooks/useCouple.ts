@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import type { Couple, Profile } from '../lib/types';
@@ -16,7 +16,7 @@ interface CoupleState {
  * perfis do próprio casal — não precisamos (nem devemos) filtrar no cliente
  * por segurança; o filtro aqui é só para separar "eu" de "parceiro(a)".
  */
-export function useCouple(): CoupleState {
+export function useCouple(): CoupleState & { setMyAvatar: (avatar: unknown) => void } {
   const { session } = useAuth();
   const userId = session?.user.id;
   const [state, setState] = useState<CoupleState>({
@@ -33,14 +33,15 @@ export function useCouple(): CoupleState {
 
     async function load() {
       const [profilesRes, coupleRes] = await Promise.all([
-        supabase.from('profiles').select('id, couple_id, display_name, created_at'),
+        supabase.from('profiles').select('*'),
         supabase.from('couples').select('id, name, created_at').maybeSingle(),
       ]);
       if (cancelled) return;
 
       const error = profilesRes.error ?? coupleRes.error;
       if (error) {
-        setState({ loading: false, error: 'Não foi possível carregar a casinha.', me: null, partner: null, couple: null });
+        // Falha ao só atualizar (ex.: sem internet): mantém o que já está na tela.
+        setState((s) => s.me ? s : { loading: false, error: 'Não foi possível carregar a casinha.', me: null, partner: null, couple: null });
         return;
       }
 
@@ -55,10 +56,16 @@ export function useCouple(): CoupleState {
     }
 
     load();
+    // Ao voltar para o app, busca o avatar novo da outra pessoa.
+    const onVisible = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [userId]);
 
-  return state;
+  const setMyAvatar = useCallback((avatar: unknown) => setState((s) => (s.me ? { ...s, me: { ...s.me, avatar } } : s)), []);
+
+  return { ...state, setMyAvatar };
 }

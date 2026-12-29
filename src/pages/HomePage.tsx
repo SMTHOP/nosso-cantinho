@@ -7,6 +7,7 @@ import { dayPeriod } from '../lib/dayPeriod';
 import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
 import { notifyNewNote, refreshPush } from '../lib/push';
 import { isToday } from '../lib/time';
+import { parseAvatar, type Avatar } from '../lib/avatar';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { LogoutButton } from '../components/LogoutButton';
 import { Room } from '../components/house/Room';
@@ -17,6 +18,7 @@ import { AdoptPet } from '../components/pet/AdoptPet';
 import { CactusSprite } from '../components/cactus/CactusSprite';
 import { CactusPanel } from '../components/cactus/CactusPanel';
 import { Avatars } from '../components/Avatars';
+import { AvatarEditor } from '../components/avatar/AvatarEditor';
 import { CareLog } from '../components/CareLog';
 import { Toast, type ToastMessage } from '../components/Toast';
 import { MoodPicker } from '../components/mood/MoodPicker';
@@ -33,7 +35,7 @@ interface Anim {
 export function HomePage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { loading, error, me, partner } = useCouple();
+  const { loading, error, me, partner, setMyAvatar } = useCouple();
   const home = useHome(me?.couple_id);
   const localNow = useNow(30_000);
   const now = localNow + home.clockOffset; // relógio alinhado ao servidor (cooldowns)
@@ -41,6 +43,7 @@ export function HomePage() {
 
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [editingAvatar, setEditingAvatar] = useState(false);
   const [openNote, setOpenNote] = useState<Note | null>(null);
   const anim = useAnimationFromLog(!home.loading, home.log[0]?.id, home.log[0]?.action);
 
@@ -103,6 +106,15 @@ export function HomePage() {
       if (note.author_id !== me?.id && !note.read_at) callRpc('mark_note_read', { p_note_id: note.id });
     },
     [callRpc, me?.id],
+  );
+  const closeAvatar = useCallback(() => setEditingAvatar(false), []);
+  const saveAvatar = useCallback(
+    async (avatar: Avatar) => {
+      const ok = await run('set_avatar', { p_avatar: avatar });
+      if (ok) setMyAvatar(avatar);
+      return ok;
+    },
+    [run, setMyAvatar],
   );
   const closeLetter = useCallback(() => setOpenNote(null), []);
 
@@ -235,7 +247,7 @@ export function HomePage() {
       </div>
 
       <div className="tab-panel" hidden={pathname !== '/humor'}>
-        <Avatars me={me} partner={partner} moods={home.moods} now={localNow} />
+        <Avatars me={me} partner={partner} moods={home.moods} now={localNow} onEdit={() => setEditingAvatar(true)} />
         <MoodPicker
           key={myMood?.set_at ?? 'none'}
           myMood={myMood}
@@ -245,6 +257,9 @@ export function HomePage() {
         />
       </div>
 
+      {editingAvatar && (
+        <AvatarEditor current={parseAvatar(me.avatar)} busy={busy} onSave={saveAvatar} onClose={closeAvatar} />
+      )}
       {openNote && (
         <LetterModal
           note={openNote}

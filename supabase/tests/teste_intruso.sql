@@ -80,6 +80,7 @@ begin
     ['intruso', 'exec', 'RPC water_cactus',      'select public.water_cactus()'],
     ['intruso', 'exec', 'RPC sun_cactus',        'select public.sun_cactus()'],
     ['intruso', 'exec', 'RPC name_cactus',       'select public.name_cactus(''Hack'')'],
+    ['intruso', 'exec', 'RPC set_avatar',        'select public.set_avatar(''{"skin":"clara","hair":"curto","hairColor":"ruivo","glasses":"sem","beard":"sem","color":"rosa"}'')'],
     ['intruso', 'exec', 'RPC propose_pet',       'select public.propose_pet(''gatinho'', ''Hack'')'],
     ['intruso', 'exec', 'RPC accept_pet',        'select public.accept_pet()'],
     ['intruso', 'exec', 'RPC set_mood',          'select public.set_mood(''😊'', ''hack'')'],

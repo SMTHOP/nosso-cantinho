@@ -61,6 +61,7 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261229000600_push.sql` | notificações de bilhetinho: aparelhos, chave de envio e RPCs |
 | `20261229000700_comida_dura_mais.sql` | barriguinha cai mais devagar e 8 h entre refeições |
 | `20261229000800_nome_do_cacto.sql` | o cacto pode ter nome (`name_cactus`) |
+| `20261229000900_avatares.sql` | avatares desenhados (`set_avatar`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
