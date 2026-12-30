@@ -530,3 +530,58 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 @keyframes courier-letter { 0% { opacity: 0; } 36% { opacity: 1; } }
 @keyframes courier-offer { 50% { transform: translate(0, -34px) rotate(3deg); } }
 @keyframes courier-say { 0%, 88% { opacity: 0; } }
+
+/* ================= Carinhos ================= */
+.aff-card { padding: 0.8rem 1rem 1rem; }
+.aff-card .panel-title { font-size: 1rem; text-align: center; overflow-wrap: anywhere; }
+.aff-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.aff-actions .action-btn { min-height: 72px; padding: 0.5rem 0.2rem; }
+.aff-modal { width: min(100%, 400px); padding: 1rem 1.2rem 1.3rem; text-align: center; outline: none; animation: aff-pop 0.3s ease-out; }
+.aff-modal h2 { font-size: 1.2rem; margin: 0.5rem 0 0.8rem; overflow-wrap: anywhere; }
+.aff-modal p { margin: -0.4rem 0 0.8rem; }
+
+/* O desenho já nasce na pose final; as animações só mostram como se chega nela. */
+.aff-scene { display: block; width: 100%; max-width: 360px; margin: 0 auto; overflow: visible; }
+.aff-floor { fill: #f3e0d6; }
+.aff-heart { fill: var(--primary); transform-box: fill-box; transform-origin: center; animation: aff-heart 1.8s ease-out 0.9s 2 backwards; }
+.aff-heart--1 { animation-delay: 1.15s; }
+.aff-heart--2 { animation-delay: 1.4s; }
+.aff-heart--3 { animation-delay: 1.65s; }
+.aff-a, .aff-b { transform-origin: 50px 150px; }
+
+.aff--idle .aff-a { animation: aff-breathe 3s ease-in-out infinite; }
+.aff--idle .aff-b { animation: aff-breathe 3s ease-in-out 0.8s infinite; }
+
+.aff--abraco .aff-a, .aff--beijo .aff-a, .aff--cafune .aff-a, .aff--maos .aff-a { animation: aff-from-left 0.8s ease-out; }
+.aff--abraco .aff-b, .aff--maos .aff-b { animation: aff-from-right 0.8s ease-out; }
+.aff-hold { animation: fade-in 0.35s ease-out 0.65s backwards; }
+.aff--abraco { animation: aff-squeeze 0.9s ease-in-out 1s 3; transform-origin: 50% 90%; }
+.aff--maos .aff-hold { animation: fade-in 0.35s ease-out 0.65s backwards, aff-swing 1.2s ease-in-out 1s 3; }
+
+.aff--beijo .aff-a { animation: aff-from-left 0.8s ease-out, aff-lean 0.7s ease-in-out 0.9s 2; }
+.aff--beijo .aff-b { animation: aff-wobble 0.5s ease-in-out 1.3s 2; }
+.aff-kiss { animation: fade-in 0.3s ease-out 1.3s backwards; }
+
+.aff--cafune .aff-pat { animation: fade-in 0.35s ease-out 0.65s backwards, aff-pat 0.7s ease-in-out 1s 5; }
+.aff--cafune .aff-b { animation: aff-wobble 1.4s ease-in-out 1s 3; }
+
+.aff--colo .aff-a { transform-origin: 50px 50px; animation: aff-lie 1s ease-out; }
+.aff--colo .aff-pat { animation: fade-in 0.35s ease-out 0.9s backwards, aff-pat 1s ease-in-out 1.2s 3; }
+.aff-zzz { fill: var(--muted); font-weight: 700; animation: fade-in 0.6s ease-out 1.2s backwards; }
+
+.aff-poke { animation: aff-poke 0.5s ease-in-out 0.3s 3; }
+.aff--cutucar .aff-b { animation: aff-wobble 0.5s ease-in-out 0.5s 3; }
+.aff-oi { fill: var(--primary-dark); font-weight: 800; animation: fade-in 0.15s ease-out 0.7s backwards; }
+
+@keyframes aff-pop { from { transform: scale(0.85); opacity: 0; } }
+@keyframes aff-breathe { 50% { transform: scaleY(1.015); } }
+@keyframes aff-from-left { from { transform: translateX(-38px); } 50% { transform: translate(-16px, -6px); } }
+@keyframes aff-from-right { from { transform: translateX(38px); } 50% { transform: translate(16px, -6px); } }
+@keyframes aff-squeeze { 50% { transform: scale(0.97, 1.02); } }
+@keyframes aff-swing { 50% { transform: translateY(5px); } }
+@keyframes aff-lean { 50% { transform: rotate(4deg); } }
+@keyframes aff-wobble { 25% { transform: rotate(3deg); } 75% { transform: rotate(-2deg); } }
+@keyframes aff-pat { 50% { transform: translate(9px, 3px); } }
+@keyframes aff-lie { from { transform: translate(-30px, 20px) rotate(-30deg); opacity: 0; } }
+@keyframes aff-poke { 0%, 100% { transform: translateX(-12px); } 50% { transform: translateX(0); } }
+@keyframes aff-heart { from { transform: translateY(16px) scale(0.3); opacity: 0; } 50% { opacity: 1; } to { transform: translateY(-8px); opacity: 0.4; } }

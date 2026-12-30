@@ -6,16 +6,30 @@ const HEAD = 'M27 48 C27 30 37 24 50 24 S73 30 73 48 C73 66 63 76 50 76 S27 66 2
 
 /** Rostinho em SVG (100×100). O recorte redondo vem do CSS. */
 export function AvatarFace({ avatar }: { avatar: Avatar }) {
-  const skin = SKINS[avatar.skin].color;
-  const hair = HAIR_COLORS[avatar.hairColor].color;
   const { color, shirt } = COLORS[avatar.color];
 
   return (
     <svg className="avatar-face" viewBox="0 0 100 100" aria-hidden="true">
       <rect width="100" height="100" fill={color} />
-      <HairBack style={avatar.hair} fill={hair} />
-      {/* corpo */}
+      <HairBack style={avatar.hair} fill={HAIR_COLORS[avatar.hairColor].color} />
       <path d="M18 104 C18 86 33 81 50 81 S82 86 82 104 Z" fill={shirt} />
+      <AvatarHead avatar={avatar} />
+    </svg>
+  );
+}
+
+/** Cabelo que fica atrás do corpo (desenhar antes dele). */
+export function AvatarHairBack({ avatar }: { avatar: Avatar }) {
+  return <HairBack style={avatar.hair} fill={HAIR_COLORS[avatar.hairColor].color} />;
+}
+
+/** Pescoço e cabeça, sem fundo: usados no rostinho e nas cenas de carinho. */
+export function AvatarHead({ avatar, eyesClosed }: { avatar: Avatar; eyesClosed?: boolean }) {
+  const skin = SKINS[avatar.skin].color;
+  const hair = HAIR_COLORS[avatar.hairColor].color;
+
+  return (
+    <>
       <path d="M42 70 h16 v11 a8 8 0 0 1 -16 0 z" fill={skin} />
       <path d="M42 74 q8 7 16 0 v4 q-8 6 -16 0 z" fill="#000" opacity="0.08" />
       {/* cabeça */}
@@ -23,17 +37,23 @@ export function AvatarFace({ avatar }: { avatar: Avatar }) {
       <circle cx="73.5" cy="53" r="5" fill={skin} />
       <path d={HEAD} fill={skin} />
       {/* rosto */}
-      <circle cx="41" cy="52" r="2.7" fill={LINE} />
-      <circle cx="59" cy="52" r="2.7" fill={LINE} />
-      <circle cx="42" cy="51" r="0.9" fill="#fff" />
-      <circle cx="60" cy="51" r="0.9" fill="#fff" />
+      {eyesClosed ? (
+        <path d="M37.5 52.5 q3.5 -4 7 0 M55.5 52.5 q3.5 -4 7 0" stroke={LINE} strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : (
+        <>
+          <circle cx="41" cy="52" r="2.7" fill={LINE} />
+          <circle cx="59" cy="52" r="2.7" fill={LINE} />
+          <circle cx="42" cy="51" r="0.9" fill="#fff" />
+          <circle cx="60" cy="51" r="0.9" fill="#fff" />
+        </>
+      )}
       <ellipse cx="34.5" cy="59.5" rx="4" ry="2.5" fill="#ee7f86" opacity="0.45" />
       <ellipse cx="65.5" cy="59.5" rx="4" ry="2.5" fill="#ee7f86" opacity="0.45" />
       <Beard style={avatar.beard} fill={hair} />
       <path d="M45.5 65.2 q4.5 3.8 9 0" stroke={LINE} strokeWidth="2" fill="none" strokeLinecap="round" />
       <HairFront style={avatar.hair} fill={hair} />
       <Glasses style={avatar.glasses} />
-    </svg>
+    </>
   );
 }
 

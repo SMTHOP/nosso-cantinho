@@ -15,6 +15,7 @@ export function App() {
             <Route element={<HomePage />}>
               <Route path="/" />
               <Route path="/bilhetes" />
+              <Route path="/carinhos" />
               <Route path="/humor" />
             </Route>
           </Route>

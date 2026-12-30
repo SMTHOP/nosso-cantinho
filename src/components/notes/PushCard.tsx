@@ -6,7 +6,7 @@ interface Props {
   onMessage: (text: string, ok: boolean) => void;
 }
 
-/** Liga/desliga os avisos de bilhetinho neste aparelho. */
+/** Liga/desliga os avisos de bilhetinho e carinho neste aparelho. */
 export function PushCard({ partnerName, onMessage }: Props) {
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,10 +48,10 @@ export function PushCard({ partnerName, onMessage }: Props) {
     <section className="card push-card">
       <span className="push-emoji" aria-hidden="true">🔔</span>
       <div>
-        <h2 className="panel-title">Saber quando chega bilhetinho</h2>
+        <h2 className="panel-title">Saber quando chega bilhetinho ou carinho</h2>
         {state === 'off' && (
           <>
-            <p className="muted small">Receba um aviso quando {partnerName} escrever, mesmo com o site fechado.</p>
+            <p className="muted small">Receba um aviso quando {partnerName} mandar algo, mesmo com o site fechado.</p>
             <button type="button" className="btn btn-primary" onClick={handleEnable} disabled={busy}>
               {busy ? 'Ligando…' : 'Ativar notificações'}
             </button>

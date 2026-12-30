@@ -27,6 +27,7 @@ export function TabBar({ unread, myMood, partnerMood, partnerName }: Props) {
         icon="💌"
         badge={unread > 0 && <span className="tab-badge">{unread > 9 ? '9+' : unread}</span>}
       />
+      <Tab to="/carinhos" label="Carinhos" icon="🤗" />
       <Tab
         to="/humor"
         label={myMood ? 'Humor' : 'Seu humor?'}

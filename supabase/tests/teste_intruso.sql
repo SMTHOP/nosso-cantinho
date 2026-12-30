@@ -59,6 +59,7 @@ begin
     ['intruso', 'count', 'ler care_log',       'select count(*) from public.care_log'],
     ['intruso', 'count', 'ler moods',          'select count(*) from public.moods'],
     ['intruso', 'count', 'ler notes',          'select count(*) from public.notes'],
+    ['intruso', 'count', 'ler affections',     'select count(*) from public.affections'],
     ['intruso', 'count', 'ler view pet_status',    'select count(*) from public.pet_status'],
     ['intruso', 'count', 'ler view cactus_status', 'select count(*) from public.cactus_status'],
     -- escrita direta pelo intruso: precisa falhar
@@ -71,6 +72,7 @@ begin
     ['intruso', 'exec', 'inserir no histórico',              format('insert into public.care_log (couple_id, action) values (%L, %L)', casal, 'feed')],
     ['intruso', 'exec', 'escrever bilhete direto',           format('insert into public.notes (couple_id, author_id, body) values (%L, %L, %L)', casal, intruso, 'oi')],
     ['intruso', 'exec', 'apagar bilhetes',                   'delete from public.notes'],
+    ['intruso', 'exec', 'mandar carinho direto',             format('insert into public.affections (couple_id, sender_id, kind) values (%L, %L, %L)', casal, intruso, 'beijo')],
     ['intruso', 'exec', 'alterar humor',                     'update public.moods set emoji = ''😢'''],
     -- RPCs pelo intruso: precisam falhar ("Acesso negado")
     ['intruso', 'exec', 'RPC feed_pet',          'select public.feed_pet()'],
@@ -88,9 +90,13 @@ begin
     ['intruso', 'exec', 'RPC send_note',         'select public.send_note(''hack'')'],
     ['intruso', 'exec', 'RPC mark_note_read',    format('select public.mark_note_read(%s)', nota)],
     ['intruso', 'exec', 'RPC delete_note',       format('select public.delete_note(%s)', nota)],
+    ['intruso', 'exec', 'RPC send_affection',       'select public.send_affection(''beijo'')'],
+    ['intruso', 'exec', 'RPC mark_affections_seen', 'select public.mark_affections_seen(999999)'],
     ['intruso', 'exec', 'RPC save_push_subscription',   format('select public.save_push_subscription(%L, %L, %L)', 'https://web.push.apple.com/x', repeat('A', 87), repeat('a', 22))],
     ['intruso', 'exec', 'RPC remove_push_subscription', 'select public.remove_push_subscription(''x'')'],
     ['intruso', 'exec', 'RPC push_claim_note (só servidor)',  format('select public.push_claim_note(%L)', membro)],
+    ['intruso', 'exec', 'RPC push_claim_affection (só servidor)',      format('select public.push_claim_affection(%L)', membro)],
+    ['intruso', 'exec', 'RPC push_claim_affection_seen (só servidor)', format('select public.push_claim_affection_seen(%L)', membro)],
     ['intruso', 'exec', 'RPC push_own_devices (só servidor)', format('select public.push_own_devices(%L)', membro)],
     ['intruso', 'exec', 'RPC push_keys (só servidor)',        'select public.push_keys_get_or_create()'],
     ['intruso', 'exec', 'ler aparelhos (private)',            'select 1 from private.push_subscriptions'],
@@ -100,6 +106,7 @@ begin
     ['anon', 'count', 'ler profiles',  'select count(*) from public.profiles'],
     ['anon', 'count', 'ler pets',      'select count(*) from public.pets'],
     ['anon', 'count', 'ler notes',     'select count(*) from public.notes'],
+    ['anon', 'count', 'ler affections', 'select count(*) from public.affections'],
     ['anon', 'count', 'ler moods',     'select count(*) from public.moods'],
     ['anon', 'exec',  'RPC feed_pet',  'select public.feed_pet()'],
     ['anon', 'exec',  'RPC send_note', 'select public.send_note(''oi'')']

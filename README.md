@@ -63,6 +63,7 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261229000800_nome_do_cacto.sql` | o cacto pode ter nome (`name_cactus`) |
 | `20261229000900_avatares.sql` | avatares desenhados (`set_avatar`) |
 | `20261229001000_acordar_pet.sql` | acordar o pet antes da hora (`wake_pet`) |
+| `20261230001100_carinhos.sql` | carinhos com animação e aviso (`send_affection`, `mark_affections_seen`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -90,7 +91,7 @@ estiver num casal.
 ### 6. Conferir o Realtime
 A migration da Fase 2 adiciona `pets`, `cacti` e `care_log` à publicação
 `supabase_realtime`. Para conferir: **Database → Publications → supabase_realtime**
-deve listar `pets`, `cacti`, `care_log`, `moods` e `notes`. O Realtime respeita o RLS: cada pessoa só recebe
+deve listar `pets`, `cacti`, `care_log`, `moods`, `notes` e `affections`. O Realtime respeita o RLS: cada pessoa só recebe
 eventos do próprio casal.
 
 ### 7. Publicar a função das notificações

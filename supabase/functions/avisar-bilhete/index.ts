@@ -1,9 +1,10 @@
-// Edge Function "avisar-bilhete": manda a notificação de bilhetinho novo.
+// Edge Function "avisar-bilhete": manda as notificações de bilhetinho e de carinho.
 // Como publicar: Supabase → Edge Functions → Deploy a new function → Via Editor.
 // Nome: avisar-bilhete. Não precisa cadastrar nenhum segredo.
 //
 // O aviso nunca leva o texto do bilhete. Quem chama só consegue avisar a
-// própria pessoa parceira, e só se tiver acabado de mandar um bilhete.
+// própria pessoa parceira, e só se tiver acabado de mandar um bilhete ou carinho
+// (ou de ver um carinho recebido).
 import { createClient } from 'npm:@supabase/supabase-js@2.49.0';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -20,6 +21,22 @@ interface Device {
   p256dh: string;
   auth: string;
 }
+
+interface AffectionPush {
+  name: string;
+  kind: string;
+  devices: Device[];
+}
+
+// [quem recebe lê "Fulano ...", quem mandou lê "Fulano viu ..."]
+const AFFECTIONS: Record<string, [string, string]> = {
+  abraco: ['te deu um abraço 🤗', 'o seu abraço 🤗'],
+  beijo: ['te deu um beijo 💋', 'o seu beijo 💋'],
+  cafune: ['te fez um cafuné 🥰', 'o seu cafuné 🥰'],
+  maos: ['segurou a sua mão 🤝', 'que você segurou a mão 🤝'],
+  colo: ['deitou no seu colo 😌', 'que você deitou no colo 😌'],
+  cutucar: ['te cutucou 👉', 'a sua cutucada 👉'],
+};
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
@@ -89,6 +106,7 @@ Deno.serve(async (req) => {
 
     let devices: Device[];
     let text: string;
+    let extra: Record<string, string> = {}; // o que o toque abre e com qual aviso ele se junta
     switch (body?.action) {
       case 'key':
         return json({ publicKey: keys.publicKey }); // só a pública sai daqui
@@ -96,15 +114,28 @@ Deno.serve(async (req) => {
         devices = await rpc<Device[]>('push_claim_note', { p_user: data.user.id });
         text = 'Você recebeu um bilhetinho 💌';
         break;
+      case 'affection':
+      case 'affection-seen': {
+        const seen = body.action === 'affection-seen';
+        const push = await rpc<AffectionPush | null>(seen ? 'push_claim_affection_seen' : 'push_claim_affection', {
+          p_user: data.user.id,
+        });
+        if (!push) return json({ devices: 0, sent: 0 });
+        const [got, saw] = AFFECTIONS[push.kind] ?? ['te mandou um carinho 💕', 'o seu carinho 💕'];
+        devices = push.devices;
+        text = seen ? `${push.name} viu ${saw}` : `${push.name} ${got}`;
+        extra = { path: '/carinhos', tag: seen ? 'carinho-visto' : 'carinho' };
+        break;
+      }
       case 'test':
         devices = await rpc<Device[]>('push_own_devices', { p_user: data.user.id });
-        text = 'Tudo certo! É assim que os bilhetinhos vão chegar 💌';
+        text = 'Tudo certo! É assim que os bilhetinhos e carinhos vão chegar 💌';
         break;
       default:
         return json({ error: 'Ação desconhecida.' }, 400);
     }
 
-    const payload = JSON.stringify({ body: text });
+    const payload = JSON.stringify({ body: text, ...extra });
     const results = await Promise.all(devices.map((d) => sendTo(d, payload, keys)));
     return json({ devices: devices.length, sent: results.filter(Boolean).length });
   } catch (e) {

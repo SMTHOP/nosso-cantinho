@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
+import { useAffections } from '../hooks/useAffections';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
 import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
-import { notifyNewNote, refreshPush } from '../lib/push';
+import { AFFECTIONS, type AffectionKind } from '../lib/affection';
+import { notifyPartner, refreshPush } from '../lib/push';
 import { isToday } from '../lib/time';
 import { parseAvatar, type Avatar } from '../lib/avatar';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -25,7 +27,15 @@ import { MoodPicker } from '../components/mood/MoodPicker';
 import { NotesPanel } from '../components/notes/NotesPanel';
 import { LetterModal } from '../components/notes/LetterModal';
 import { PushCard } from '../components/notes/PushCard';
+import { AffectionPanel } from '../components/affection/AffectionPanel';
+import { AffectionModal } from '../components/affection/AffectionModal';
 import { TabBar } from '../components/TabBar';
+
+interface AffectionScreen {
+  kind: AffectionKind;
+  mine: boolean;
+  others: number;
+}
 
 interface Anim {
   action: LogAction;
@@ -37,6 +47,7 @@ export function HomePage() {
   const navigate = useNavigate();
   const { loading, error, me, partner, setMyAvatar } = useCouple();
   const home = useHome(me?.couple_id);
+  const affections = useAffections(me?.couple_id);
   const localNow = useNow(30_000);
   const now = localNow + home.clockOffset; // relógio alinhado ao servidor (cooldowns)
   const period = dayPeriod(new Date(localNow)); // dia/noite pelo horário de quem vê
@@ -93,7 +104,7 @@ export function HomePage() {
   const sendNote = useCallback(
     async (body: string, paper: Paper) => {
       const ok = await run('send_note', { p_body: body, p_paper: paper });
-      if (ok) notifyNewNote();
+      if (ok) notifyPartner('note');
       return ok;
     },
     [run],
@@ -107,6 +118,48 @@ export function HomePage() {
     },
     [callRpc, me?.id],
   );
+  // ---- Carinhos ----
+  const [affection, setAffection] = useState<AffectionScreen | null>(null);
+  const closeAffection = useCallback(() => setAffection(null), []);
+  const { items: affectionItems, ready: affectionsReady, refresh: refreshAffections } = affections;
+
+  const sendAffection = useCallback(
+    async (kind: AffectionKind) => {
+      const ok = await run('send_affection', { p_kind: kind });
+      if (ok) {
+        notifyPartner('affection');
+        refreshAffections();
+      }
+      return ok;
+    },
+    [run, refreshAffections],
+  );
+
+  // Chegou carinho: mostra a animação (uma tela só para todos os que se
+  // juntaram) assim que não houver outra janela aberta, e avisa quem mandou.
+  const lastShown = useRef(0);
+  useEffect(() => {
+    if (!myId || affection || openNote || editingAvatar || document.visibilityState !== 'visible') return;
+    const waiting = affectionItems.filter((a) => a.sender_id !== myId && !a.seen_at && a.id > lastShown.current && a.kind in AFFECTIONS);
+    if (!waiting.length) return;
+    const [newest] = waiting;
+    lastShown.current = newest.id;
+    setAffection({ kind: newest.kind, mine: false, others: waiting.length - 1 });
+    callRpc('mark_affections_seen', { p_up_to: newest.id }).then((res) => res.ok && notifyPartner('affection-seen'));
+  }, [myId, affectionItems, affection, openNote, editingAvatar, callRpc]);
+
+  // A outra pessoa viu o meu carinho com o app aberto: conta aqui na tela.
+  const partnerDisplayName = partner?.display_name;
+  const newestSeen = affectionItems.find((a) => a.sender_id === myId && a.seen_at);
+  const lastSeen = useRef<number | null>(null);
+  useEffect(() => {
+    if (!affectionsReady) return;
+    if (lastSeen.current !== null && newestSeen && newestSeen.id > lastSeen.current && newestSeen.kind in AFFECTIONS) {
+      showToast(`${partnerDisplayName ?? 'Seu amor'} ${AFFECTIONS[newestSeen.kind].seen} 💕`, true);
+    }
+    lastSeen.current = Math.max(lastSeen.current ?? 0, newestSeen?.id ?? 0);
+  }, [affectionsReady, newestSeen, partnerDisplayName, showToast]);
+
   const closeAvatar = useCallback(() => setEditingAvatar(false), []);
   const saveAvatar = useCallback(
     async (avatar: Avatar) => {
@@ -160,7 +213,7 @@ export function HomePage() {
   const partnerMood = home.moods.find((m) => m.user_id === partner?.id);
   const todayEmoji = (m: Mood | null | undefined) => (m && isToday(m.set_at, localNow) ? m.emoji : null);
 
-  // As três abas ficam montadas (só escondidas): trocar de aba não perde o
+  // As abas ficam montadas (só escondidas): trocar de aba não perde o
   // bilhete que está sendo escrito nem recarrega nada.
   return (
     <Shell
@@ -247,7 +300,7 @@ export function HomePage() {
       </div>
 
       <div className="tab-panel" hidden={pathname !== '/bilhetes'}>
-        <PushCard partnerName={partnerName} onMessage={showToast} />
+        {pathname === '/bilhetes' && <PushCard partnerName={partnerName} onMessage={showToast} />}
         <NotesPanel
           notes={home.notes}
           myId={me.id}
@@ -258,6 +311,22 @@ export function HomePage() {
           onOpen={openLetter}
           onDelete={(n) => window.confirm('Apagar este bilhete para os dois?') && run('delete_note', { p_note_id: n.id })}
         />
+      </div>
+
+      <div className="tab-panel" hidden={pathname !== '/carinhos'}>
+        <AffectionPanel
+          items={affections.items}
+          total={affections.total}
+          error={affections.error}
+          myId={me.id}
+          myAvatar={parseAvatar(me.avatar)}
+          partnerAvatar={parseAvatar(partner?.avatar)}
+          partnerName={partnerName}
+          now={localNow}
+          busy={busy}
+          onSend={sendAffection}
+        />
+        {pathname === '/carinhos' && <PushCard partnerName={partnerName} onMessage={showToast} />}
       </div>
 
       <div className="tab-panel" hidden={pathname !== '/humor'}>
@@ -280,6 +349,19 @@ export function HomePage() {
           authorName={openNote.author_id === me.id ? 'Você' : (names[openNote.author_id] ?? 'Alguém')}
           now={localNow}
           onClose={closeLetter}
+        />
+      )}
+      {affection && !openNote && (
+        <AffectionModal
+          {...affection}
+          myAvatar={parseAvatar(me.avatar)}
+          partnerAvatar={parseAvatar(partner?.avatar)}
+          partnerName={partnerName}
+          busy={busy}
+          onGiveBack={async () => {
+            if (await sendAffection(affection.kind)) setAffection({ kind: affection.kind, mine: true, others: 0 });
+          }}
+          onClose={closeAffection}
         />
       )}
       <Toast toast={toast} />
