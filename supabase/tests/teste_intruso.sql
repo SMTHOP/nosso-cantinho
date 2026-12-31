@@ -60,6 +60,8 @@ begin
     ['intruso', 'count', 'ler moods',          'select count(*) from public.moods'],
     ['intruso', 'count', 'ler notes',          'select count(*) from public.notes'],
     ['intruso', 'count', 'ler affections',     'select count(*) from public.affections'],
+    ['intruso', 'count', 'ler heart_earnings', 'select count(*) from public.heart_earnings'],
+    ['intruso', 'count', 'ler view heart_status', 'select count(*) from public.heart_status'],
     ['intruso', 'count', 'ler view pet_status',    'select count(*) from public.pet_status'],
     ['intruso', 'count', 'ler view cactus_status', 'select count(*) from public.cactus_status'],
     -- escrita direta pelo intruso: precisa falhar
@@ -73,6 +75,7 @@ begin
     ['intruso', 'exec', 'escrever bilhete direto',           format('insert into public.notes (couple_id, author_id, body) values (%L, %L, %L)', casal, intruso, 'oi')],
     ['intruso', 'exec', 'apagar bilhetes',                   'delete from public.notes'],
     ['intruso', 'exec', 'mandar carinho direto',             format('insert into public.affections (couple_id, sender_id, kind) values (%L, %L, %L)', casal, intruso, 'beijo')],
+    ['intruso', 'exec', 'dar corações direto',               format('insert into public.heart_earnings (couple_id, user_id, action, day, amount) values (%L, %L, %L, current_date, 999)', casal, intruso, 'feed')],
     ['intruso', 'exec', 'alterar humor',                     'update public.moods set emoji = ''😢'''],
     -- RPCs pelo intruso: precisam falhar ("Acesso negado")
     ['intruso', 'exec', 'RPC feed_pet',          'select public.feed_pet()'],
@@ -107,6 +110,7 @@ begin
     ['anon', 'count', 'ler pets',      'select count(*) from public.pets'],
     ['anon', 'count', 'ler notes',     'select count(*) from public.notes'],
     ['anon', 'count', 'ler affections', 'select count(*) from public.affections'],
+    ['anon', 'count', 'ler heart_earnings', 'select count(*) from public.heart_earnings'],
     ['anon', 'count', 'ler moods',     'select count(*) from public.moods'],
     ['anon', 'exec',  'RPC feed_pet',  'select public.feed_pet()'],
     ['anon', 'exec',  'RPC send_note', 'select public.send_note(''oi'')']

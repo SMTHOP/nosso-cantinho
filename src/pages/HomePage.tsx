@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
 import { useAffections } from '../hooks/useAffections';
+import { useHearts } from '../hooks/useHearts';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
 import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
@@ -29,6 +30,8 @@ import { LetterModal } from '../components/notes/LetterModal';
 import { PushCard } from '../components/notes/PushCard';
 import { AffectionPanel } from '../components/affection/AffectionPanel';
 import { AffectionModal } from '../components/affection/AffectionModal';
+import { HeartCounter } from '../components/hearts/HeartCounter';
+import { HeartsModal } from '../components/hearts/HeartsModal';
 import { TabBar } from '../components/TabBar';
 
 interface AffectionScreen {
@@ -48,6 +51,9 @@ export function HomePage() {
   const { loading, error, me, partner, setMyAvatar } = useCouple();
   const home = useHome(me?.couple_id);
   const affections = useAffections(me?.couple_id);
+  const { hearts, refresh: refreshHearts } = useHearts(me?.couple_id);
+  const [showHearts, setShowHearts] = useState(false);
+  const closeHearts = useCallback(() => setShowHearts(false), []);
   const localNow = useNow(30_000);
   const now = localNow + home.clockOffset; // relógio alinhado ao servidor (cooldowns)
   const period = dayPeriod(new Date(localNow)); // dia/noite pelo horário de quem vê
@@ -89,7 +95,16 @@ export function HomePage() {
     lastReceived.current = Math.max(lastReceived.current ?? 0, newestReceived);
   }, [home.loading, newestReceived, showToast]);
 
-  const { callRpc } = home;
+  // Qualquer ação pode render um coração: confere o cofrinho logo em seguida.
+  const { callRpc: callHomeRpc } = home;
+  const callRpc = useCallback(
+    async (fn: string, args?: Record<string, unknown>) => {
+      const res = await callHomeRpc(fn, args);
+      refreshHearts();
+      return res;
+    },
+    [callHomeRpc, refreshHearts],
+  );
   const run = useCallback(
     async (fn: string, args?: Record<string, unknown>): Promise<boolean> => {
       setBusy(true);
@@ -139,14 +154,14 @@ export function HomePage() {
   // juntaram) assim que não houver outra janela aberta, e avisa quem mandou.
   const lastShown = useRef(0);
   useEffect(() => {
-    if (!myId || affection || openNote || editingAvatar || document.visibilityState !== 'visible') return;
+    if (!myId || affection || openNote || editingAvatar || showHearts || document.visibilityState !== 'visible') return;
     const waiting = affectionItems.filter((a) => a.sender_id !== myId && !a.seen_at && a.id > lastShown.current && a.kind in AFFECTIONS);
     if (!waiting.length) return;
     const [newest] = waiting;
     lastShown.current = newest.id;
     setAffection({ kind: newest.kind, mine: false, others: waiting.length - 1 });
     callRpc('mark_affections_seen', { p_up_to: newest.id }).then((res) => res.ok && notifyPartner('affection-seen'));
-  }, [myId, affectionItems, affection, openNote, editingAvatar, callRpc]);
+  }, [myId, affectionItems, affection, openNote, editingAvatar, showHearts, callRpc]);
 
   // A outra pessoa viu o meu carinho com o app aberto: conta aqui na tela.
   const partnerDisplayName = partner?.display_name;
@@ -217,6 +232,7 @@ export function HomePage() {
   // bilhete que está sendo escrito nem recarrega nada.
   return (
     <Shell
+      counter={hearts && <HeartCounter total={hearts.total} onClick={() => setShowHearts(true)} />}
       tabs={
         <TabBar
           unread={unread.length}
@@ -364,17 +380,23 @@ export function HomePage() {
           onClose={closeAffection}
         />
       )}
+      {showHearts && hearts && (
+        <HeartsModal hearts={hearts} myId={me.id} partnerId={partner?.id} partnerName={partnerName} onClose={closeHearts} />
+      )}
       <Toast toast={toast} />
     </Shell>
   );
 }
 
-function Shell({ children, tabs }: { children: ReactNode; tabs?: ReactNode }) {
+function Shell({ children, tabs, counter }: { children: ReactNode; tabs?: ReactNode; counter?: ReactNode }) {
   return (
     <div className="app-shell">
       <header className="topbar">
         <span className="brand">🏡 Nosso Cantinho</span>
-        <LogoutButton />
+        <div className="topbar-side">
+          {counter}
+          <LogoutButton />
+        </div>
       </header>
       <main className="content">{children}</main>
       {tabs}

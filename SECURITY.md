@@ -24,6 +24,7 @@ Todas as tabelas do schema `public` têm RLS **ativo**. Nenhuma política usa
 | `care_log` | ✅ | só o histórico do casal | ❌ só via RPC |
 | `moods` | ✅ | só humores do casal | ❌ só via RPC |
 | `notes` | ✅ | só bilhetes do casal | ❌ só via RPC |
+| `heart_earnings` | ✅ | só os corações do casal | ❌ só via trigger das ações |
 
 | View | Respeita RLS |
 |---|---|
