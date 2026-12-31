@@ -64,7 +64,7 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261229000900_avatares.sql` | avatares desenhados (`set_avatar`) |
 | `20261229001000_acordar_pet.sql` | acordar o pet antes da hora (`wake_pet`) |
 | `20261230001100_carinhos.sql` | carinhos com animação e aviso (`send_affection`, `mark_affections_seen`) |
-| `20261231001200_coracoes.sql` | corações: 1 por ação, por pessoa, por dia (`heart_earnings`, `heart_status`) |
+| `20261231001200_coracoes.sql` | corações: 20 por ação, por pessoa, por dia (`heart_earnings`, `heart_status`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -187,7 +187,7 @@ bilhetes na hora; um bilhete apagado some do outro lado em até 1 minuto (evento
 de DELETE do Realtime não passam pelo RLS, então o app não depende deles).
 
 **Corações**: a moeda da casa, num cofrinho só do casal. Cada ação que dá certo
-rende 1 coração por pessoa, uma vez por dia (vira à meia-noite de Brasília):
+rende 20 corações por pessoa, uma vez por dia (vira à meia-noite de Brasília):
 alimentar, brincar, carinho, dormir, acordar, regar na hora certa, pôr no sol,
 mandar bilhete, ler bilhete, contar o humor e cada um dos 6 carinhos. Regar
 demais não rende. Os valores ficam em `private.heart_value`; ainda não há onde gastar.

@@ -4,7 +4,7 @@
 -- Rode DEPOIS de 20261230001100_carinhos.sql. Pode rodar mais de uma vez.
 --
 -- Regras:
---   * O cofrinho é do casal; cada pessoa ganha 1 coração por ação, uma vez por dia.
+--   * O cofrinho é do casal; cada pessoa ganha 20 corações por ação, uma vez por dia.
 --   * O dia vira à meia-noite de Brasília.
 --   * Quem credita são triggers nas tabelas do jogo: só conta ação que deu
 --     certo, e o navegador não tem como pedir corações.
@@ -42,8 +42,11 @@ as $$
     'feed', 'play', 'pet', 'sleep', 'wake', 'water', 'sun',
     'mood', 'note', 'read',
     'abraco', 'beijo', 'cafune', 'maos', 'colo', 'cutucar'
-  ) then 1 end;
+  ) then 20 end;
 $$;
+
+-- Quem rodou a primeira versão deste arquivo ganhava 1 por ação: acerta para 20.
+update public.heart_earnings set amount = 20 where amount = 1;
 
 create or replace function private.earn_heart(p_couple uuid, p_user uuid, p_action text)
 returns void

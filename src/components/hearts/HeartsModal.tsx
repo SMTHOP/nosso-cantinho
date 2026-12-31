@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { HEART_ACTIONS, HEART_GROUPS, type HeartAction, type HeartStatus } from '../../lib/hearts';
+import { HEARTS_PER_ACTION, HEART_ACTIONS, HEART_GROUPS, type HeartAction, type HeartStatus } from '../../lib/hearts';
 
 interface Props {
   hearts: HeartStatus;
@@ -30,7 +30,7 @@ export function HeartsModal({ hearts, myId, partnerId, partnerName, onClose }: P
         <header className="hearts-head">
           <p className="hearts-total"><span aria-hidden="true">💗</span> {hearts.total.toLocaleString('pt-BR')}</p>
           <h2>Nossos corações</h2>
-          <p className="muted small">Cada ação dá 1 coração por dia para cada um. A lista recomeça à meia-noite.</p>
+          <p className="muted small">Cada ação dá {HEARTS_PER_ACTION} corações por dia para cada um. A lista recomeça à meia-noite.</p>
         </header>
 
         <div className="hearts-list">

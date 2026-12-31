@@ -6,6 +6,9 @@ export type HeartAction =
   | 'mood' | 'note' | 'read'
   | AffectionKind;
 
+/** Só para exibir: o valor que vale é o de private.heart_value() no banco. */
+export const HEARTS_PER_ACTION = 20;
+
 export interface HeartStatus {
   /** Saldo do casal. */
   total: number;
