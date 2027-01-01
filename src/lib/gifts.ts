@@ -1,4 +1,4 @@
-/** Espelha gifts_kind_check no banco. O desenho fica em components/gifts/GiftArt.tsx. */
+/** Mesma lista de gift_prices no banco, que guarda os preços. O desenho fica em components/gifts/GiftArt.tsx. */
 export type GiftKind =
   | 'rosa' | 'buque' | 'chocolate' | 'cafe' | 'urso' | 'bolo'
   | 'medalha' | 'trevo' | 'cha' | 'guardachuva' | 'lua' | 'pombinha';

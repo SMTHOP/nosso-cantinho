@@ -62,6 +62,8 @@ begin
     ['intruso', 'count', 'ler affections',     'select count(*) from public.affections'],
     ['intruso', 'count', 'ler heart_earnings', 'select count(*) from public.heart_earnings'],
     ['intruso', 'count', 'ler gifts',           'select count(*) from public.gifts'],
+    ['intruso', 'count', 'ler gift_prices',     'select count(*) from public.gift_prices'],
+    ['intruso', 'exec', 'mudar preço do presente', 'update public.gift_prices set price = 1'],
     ['intruso', 'count', 'ler view gift_shelf', 'select count(*) from public.gift_shelf'],
     ['intruso', 'count', 'ler shop_items',      'select count(*) from public.shop_items'],
     ['intruso', 'count', 'ler heart_purchases', 'select count(*) from public.heart_purchases'],

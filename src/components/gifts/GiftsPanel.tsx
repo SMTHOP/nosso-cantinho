@@ -6,6 +6,8 @@ import { GiftArt } from './GiftArt';
 
 interface Props {
   gifts: GiftState;
+  /** Saldo do cofrinho. */
+  total: number;
   myId: string;
   partnerName: string;
   now: number;
@@ -18,9 +20,12 @@ interface Props {
 const MAX = 140;
 
 /** Mandar presente, estante do que eu ganhei e histórico dos dois. */
-export function GiftsPanel({ gifts, myId, partnerName, now, busy, onSend, onOpen, onMore }: Props) {
+export function GiftsPanel({ gifts, total, myId, partnerName, now, busy, onSend, onOpen, onMore }: Props) {
   const [kind, setKind] = useState<GiftKind>('rosa');
   const [message, setMessage] = useState('');
+  const kinds = GIFT_KINDS.filter((k) => gifts.prices[k] !== undefined).sort((a, b) => gifts.prices[a]! - gifts.prices[b]!);
+  const price = gifts.prices[kind] ?? 0;
+  const missing = price - total;
   const shelf = gifts.shelf.filter((g) => g.sender_id !== myId).sort((a, b) => GIFT_KINDS.indexOf(a.kind) - GIFT_KINDS.indexOf(b.kind));
 
   async function handleSubmit(e: FormEvent) {
@@ -33,10 +38,11 @@ export function GiftsPanel({ gifts, myId, partnerName, now, busy, onSend, onOpen
       <form className="card gift-form" onSubmit={handleSubmit}>
         <h2 className="panel-title">Mandar um presente para {partnerName}</h2>
         <div className="gift-grid" role="group" aria-label="Escolha o presente">
-          {GIFT_KINDS.map((k) => (
+          {kinds.map((k) => (
             <button key={k} type="button" className="gift-option" aria-pressed={k === kind} onClick={() => setKind(k)}>
               <GiftArt kind={k} />
               <span>{GIFTS[k].label}</span>
+              <span className="shop-tag">{gifts.prices[k]} 💗</span>
             </button>
           ))}
         </div>
@@ -45,7 +51,9 @@ export function GiftsPanel({ gifts, myId, partnerName, now, busy, onSend, onOpen
           <input value={message} onChange={(e) => setMessage(e.target.value)} maxLength={MAX} placeholder={GIFTS[kind].says} />
         </label>
         <p className="muted small">Se deixar em branco, vai: “{GIFTS[kind].says}”</p>
-        <button type="submit" className="btn btn-primary" disabled={busy}>Mandar {GIFTS[kind].label.toLowerCase()} 🎁</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || missing > 0}>
+          {missing > 0 ? `Faltam ${missing} 💗` : `Mandar ${GIFTS[kind].label.toLowerCase()} · ${price} 💗`}
+        </button>
       </form>
 
       <section className="card">

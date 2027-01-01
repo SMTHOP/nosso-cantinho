@@ -21,7 +21,7 @@ const URL_ = env.VITE_SUPABASE_URL;
 const KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if (!URL_ || !KEY) throw new Error('Preencha .env.local antes (VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY).');
 
-const TABLES = ['couples', 'profiles', 'pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'shop_items', 'heart_purchases', 'room_decor', 'gifts', 'gift_shelf', 'pet_status', 'cactus_status', 'heart_status'];
+const TABLES = ['couples', 'profiles', 'pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'shop_items', 'heart_purchases', 'room_decor', 'gifts', 'gift_prices', 'gift_shelf', 'pet_status', 'cactus_status', 'heart_status'];
 const RPCS = [
   ['feed_pet'], ['play_with_pet'], ['cuddle_pet'], ['put_pet_to_sleep'], ['water_cactus'], ['sun_cactus'],
   ['accept_pet'], ['propose_pet', { p_species: 'gatinho', p_name: 'Hack' }],

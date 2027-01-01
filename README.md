@@ -191,7 +191,7 @@ de DELETE do Realtime não passam pelo RLS, então o app não depende deles).
 **Corações**: a moeda da casa, num cofrinho só do casal. Cada ação que dá certo
 rende 20 corações por pessoa, uma vez por dia (vira à meia-noite de Brasília):
 alimentar, brincar, carinho, dormir, acordar, regar na hora certa, pôr no sol,
-mandar bilhete, ler bilhete, mandar e abrir presente, contar o humor e cada um dos 6 carinhos. Regar
+mandar bilhete, ler bilhete, abrir presente, contar o humor e cada um dos 6 carinhos. Regar
 demais não rende. Os valores ficam em `private.heart_value`.
 
 **Loja**: decoração da sala, vaso do cacto e roupinhas do pet. A compra sai do
@@ -199,7 +199,7 @@ cofrinho do casal e é para sempre; cada lugar mostra um item por vez e trocar �
 de graça. Preços em `shop_items`. Para criar um item: uma linha no SQL da loja,
 o nome em `src/lib/shop.ts` e o desenho em `components/house/decor.tsx` (ou `pet/PetWear.tsx`).
 
-**Presentes**: 12 mimos de graça, cada um com um recado padrão que a pessoa pode
+**Presentes**: 12 mimos pagos com o cofrinho do casal (preços em `gift_prices`), cada um com um recado padrão que a pessoa pode
 trocar pelo seu (até 140 letras). Chegam embrulhados na sala, só quem recebeu
 abre, e depois ficam na estante e no histórico. Freio de 5 por minuto.
 

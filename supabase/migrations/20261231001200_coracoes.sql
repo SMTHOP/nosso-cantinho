@@ -3,7 +3,7 @@
 -- Onde rodar: Supabase → SQL Editor → New query → cole o arquivo INTEIRO → Run.
 -- Rode DEPOIS de 20261230001100_carinhos.sql. Pode rodar mais de uma vez.
 -- Se rodar este de novo depois da loja, rode também 20270101001300_loja.sql (saldo) e
--- 20270102001400_presentes.sql (corações dos presentes).
+-- 20270102001400_presentes.sql (saldo e corações dos presentes).
 --
 -- Regras:
 --   * O cofrinho é do casal; cada pessoa ganha 20 corações por ação, uma vez por dia.

@@ -2,6 +2,7 @@
 -- Nosso Cantinho — loja: onde gastar os corações
 -- Onde rodar: Supabase → SQL Editor → New query → cole o arquivo INTEIRO → Run.
 -- Rode DEPOIS de 20261231001200_coracoes.sql. Pode rodar mais de uma vez.
+-- Se rodar este de novo depois dos presentes, rode também 20270102001400_presentes.sql (saldo).
 --
 -- Regras:
 --   * Saldo, compras e decoração são do casal: qualquer um compra e arruma.

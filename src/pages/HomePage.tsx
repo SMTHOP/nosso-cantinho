@@ -184,6 +184,11 @@ export function HomePage() {
 
   // Com o app aberto: conta na tela que chegou presente ou que abriram o meu.
   const partnerFirst = partner?.display_name ?? 'Seu amor';
+  // Presente novo de qualquer um dos dois gasta do cofrinho: confere o saldo.
+  const latestGiftId = gifts?.items[0]?.id;
+  useEffect(() => {
+    if (latestGiftId) refreshHearts();
+  }, [latestGiftId, refreshHearts]);
   const newestGift = gifts?.items.find((g) => g.sender_id !== myId && !g.opened_at)?.id ?? 0;
   const lastOpened = gifts?.items.reduce((last, g) => (g.sender_id === myId && g.opened_at && g.opened_at > last ? g.opened_at : last), '') ?? '';
   const knownGifts = useRef<{ newest: number; opened: string } | null>(null);
@@ -411,6 +416,7 @@ export function HomePage() {
         <div className="tab-panel" hidden={pathname !== '/presentes'}>
           <GiftsPanel
             gifts={gifts}
+            total={hearts?.total ?? 0}
             myId={me.id}
             partnerName={partnerName}
             now={localNow}

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { GIFTS, type Gift, type GiftKind } from '../lib/gifts';
 
 export interface GiftState {
+  prices: Partial<Record<GiftKind, number>>;
   /** Do mais novo ao mais antigo. */
   items: Gift[];
   hasMore: boolean;
@@ -19,17 +20,19 @@ export function useGifts(coupleId: string | undefined) {
   const [limit, setLimit] = useState(PAGE);
 
   const refresh = useCallback(async () => {
-    const [list, shelf] = await Promise.all([
+    const [list, shelf, prices] = await Promise.all([
       supabase
         .from('gifts')
         .select('id, sender_id, kind, message, created_at, opened_at')
         .order('id', { ascending: false })
         .limit(limit + 1), // um a mais só para saber se há outra página
       supabase.from('gift_shelf').select('sender_id, kind, total'),
+      supabase.from('gift_prices').select('kind, price'),
     ]);
-    if (list.error || shelf.error) return; // mantém o que já está na tela
+    if (list.error || shelf.error || prices.error) return; // mantém o que já está na tela
     const rows = list.data as Gift[];
     setGifts({
+      prices: Object.fromEntries((prices.data as { kind: GiftKind; price: number }[]).map((p) => [p.kind, p.price])),
       items: rows.slice(0, limit).filter((g) => g.kind in GIFTS),
       hasMore: rows.length > limit,
       shelf: (shelf.data as GiftState['shelf']).filter((g) => g.kind in GIFTS),
