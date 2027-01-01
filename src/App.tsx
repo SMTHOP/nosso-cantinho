@@ -17,6 +17,7 @@ export function App() {
               <Route path="/bilhetes" />
               <Route path="/carinhos" />
               <Route path="/humor" />
+              <Route path="/presentes" />
               <Route path="/loja" />
             </Route>
           </Route>

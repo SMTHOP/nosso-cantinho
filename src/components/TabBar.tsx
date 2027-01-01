@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 interface Props {
+  /** Bilhetes não lidos + presentes embrulhados. */
   unread: number;
   myMood: string | null;
   partnerMood: string | null;
@@ -24,8 +25,9 @@ export function TabBar({ unread, myMood, partnerMood, partnerName, shop }: Props
       <Tab to="/" label="Casinha" icon="🏡" />
       <Tab
         to="/bilhetes"
-        label="Bilhetes"
-        aria={unread ? `Bilhetes, ${unread} ${unread === 1 ? 'novo' : 'novos'}` : 'Bilhetes'}
+        also="/presentes"
+        label="Recados"
+        aria={unread ? `Recados, ${unread} ${unread === 1 ? 'novo' : 'novos'}` : 'Recados'}
         icon="💌"
         badge={unread > 0 && <span className="tab-badge">{unread > 9 ? '9+' : unread}</span>}
       />
@@ -42,9 +44,11 @@ export function TabBar({ unread, myMood, partnerMood, partnerName, shop }: Props
   );
 }
 
-function Tab({ to, label, aria, icon, badge }: { to: string; label: string; aria?: string; icon: ReactNode; badge?: ReactNode }) {
+/** "also": outro endereço que pertence à mesma aba. */
+function Tab({ to, also, label, aria, icon, badge }: { to: string; also?: string; label: string; aria?: string; icon: ReactNode; badge?: ReactNode }) {
+  const { pathname } = useLocation();
   return (
-    <NavLink to={to} end className="tab" aria-label={aria ?? label}>
+    <NavLink to={to} end className={({ isActive }) => (isActive || pathname === also ? 'tab active' : 'tab')} aria-label={aria ?? label}>
       <span className="tab-icon">
         {icon}
         {badge}

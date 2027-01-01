@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-// Notificações de bilhetinho e carinho (Web Push). O aviso sai da Edge Function
+// Notificações de bilhetinho, carinho e presente (Web Push). O aviso sai da Edge Function
 // "avisar-bilhete"; aqui o navegador só pede permissão e registra o aparelho.
 
 export type PushState =
@@ -100,7 +100,7 @@ export async function refreshPush(): Promise<void> {
   await subscribe().catch(() => undefined);
 }
 
-/** Avisa a outra pessoa. Se falhar, o bilhete ou carinho já foi entregue: só não apita. */
-export function notifyPartner(action: 'note' | 'affection' | 'affection-seen'): void {
+/** Avisa a outra pessoa. Se falhar, o recado já foi entregue: só não apita. */
+export function notifyPartner(action: 'note' | 'affection' | 'affection-seen' | 'gift' | 'gift-opened'): void {
   supabase.functions.invoke(FUNCTION, { body: { action } }).catch(() => undefined);
 }

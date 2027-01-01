@@ -3,7 +3,7 @@ import { AFFECTIONS, AFFECTION_KINDS, type AffectionKind } from './affection';
 /** Espelha private.heart_value() no banco, que é quem credita os corações. */
 export type HeartAction =
   | 'feed' | 'play' | 'pet' | 'sleep' | 'wake' | 'water' | 'sun'
-  | 'mood' | 'note' | 'read'
+  | 'mood' | 'note' | 'read' | 'gift' | 'open_gift'
   | AffectionKind;
 
 /** Só para exibir: o valor que vale é o de private.heart_value() no banco. */
@@ -36,10 +36,12 @@ export const HEART_GROUPS: { title: string; items: HeartItem[] }[] = [
     ],
   },
   {
-    title: 'Bilhetes e humor',
+    title: 'Recados e humor',
     items: [
       { id: 'note', emoji: '✍️', label: 'Mandar bilhete' },
       { id: 'read', emoji: '💌', label: 'Ler bilhete' },
+      { id: 'gift', emoji: '🎁', label: 'Mandar presente' },
+      { id: 'open_gift', emoji: '🎀', label: 'Abrir presente' },
       { id: 'mood', emoji: '😊', label: 'Humor do dia' },
     ],
   },

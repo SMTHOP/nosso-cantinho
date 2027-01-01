@@ -1,4 +1,4 @@
-// Edge Function "avisar-bilhete": manda as notificações de bilhetinho e de carinho.
+// Edge Function "avisar-bilhete": manda as notificações de bilhetinho, carinho e presente.
 // Como publicar: Supabase → Edge Functions → Deploy a new function → Via Editor.
 // Nome: avisar-bilhete. Não precisa cadastrar nenhum segredo.
 //
@@ -22,7 +22,8 @@ interface Device {
   auth: string;
 }
 
-interface AffectionPush {
+/** Resposta das RPCs push_claim_affection* e push_claim_gift*. */
+interface PartnerPush {
   name: string;
   kind: string;
   devices: Device[];
@@ -117,7 +118,7 @@ Deno.serve(async (req) => {
       case 'affection':
       case 'affection-seen': {
         const seen = body.action === 'affection-seen';
-        const push = await rpc<AffectionPush | null>(seen ? 'push_claim_affection_seen' : 'push_claim_affection', {
+        const push = await rpc<PartnerPush | null>(seen ? 'push_claim_affection_seen' : 'push_claim_affection', {
           p_user: data.user.id,
         });
         if (!push) return json({ devices: 0, sent: 0 });
@@ -125,6 +126,16 @@ Deno.serve(async (req) => {
         devices = push.devices;
         text = seen ? `${push.name} viu ${saw}` : `${push.name} ${got}`;
         extra = { path: '/carinhos', tag: seen ? 'carinho-visto' : 'carinho' };
+        break;
+      }
+      case 'gift':
+      case 'gift-opened': {
+        const opened = body.action === 'gift-opened';
+        const push = await rpc<PartnerPush | null>(opened ? 'push_claim_gift_opened' : 'push_claim_gift', { p_user: data.user.id });
+        if (!push) return json({ devices: 0, sent: 0 });
+        devices = push.devices;
+        text = opened ? `${push.name} abriu o seu presente 🎀` : `${push.name} te mandou um presente 🎁`; // qual é, só abrindo
+        extra = { path: '/presentes', tag: opened ? 'presente-aberto' : 'presente' };
         break;
       }
       case 'test':

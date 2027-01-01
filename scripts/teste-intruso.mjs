@@ -21,11 +21,12 @@ const URL_ = env.VITE_SUPABASE_URL;
 const KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if (!URL_ || !KEY) throw new Error('Preencha .env.local antes (VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY).');
 
-const TABLES = ['couples', 'profiles', 'pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'shop_items', 'heart_purchases', 'room_decor', 'pet_status', 'cactus_status', 'heart_status'];
+const TABLES = ['couples', 'profiles', 'pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'shop_items', 'heart_purchases', 'room_decor', 'gifts', 'gift_shelf', 'pet_status', 'cactus_status', 'heart_status'];
 const RPCS = [
   ['feed_pet'], ['play_with_pet'], ['cuddle_pet'], ['put_pet_to_sleep'], ['water_cactus'], ['sun_cactus'],
   ['accept_pet'], ['propose_pet', { p_species: 'gatinho', p_name: 'Hack' }],
   ['set_mood', { p_emoji: '😊', p_phrase: 'hack' }], ['send_note', { p_body: 'hack' }],
+  ['send_gift', { p_kind: 'rosa' }], ['open_gift', { p_gift_id: 1 }],
   ['buy_item', { p_item: 'vaso_rosa' }], ['set_decor', { p_slot: 'vaso', p_item: null }],
   ['mark_note_read', { p_note_id: 1 }], ['delete_note', { p_note_id: 1 }],
 ];
@@ -101,7 +102,7 @@ if (typeof globalThis.WebSocket === 'function') {
   if (go.trim().toLowerCase().startsWith('s')) {
     const seen = [];
     const ch = intruso.channel('espiao');
-    for (const t of ['pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'heart_purchases', 'room_decor']) {
+    for (const t of ['pets', 'cacti', 'care_log', 'moods', 'notes', 'affections', 'heart_earnings', 'heart_purchases', 'room_decor', 'gifts']) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, (p) => seen.push(`${t}:${p.eventType}`));
     }
     await new Promise((resolve) => ch.subscribe((s) => s === 'SUBSCRIBED' && resolve()));

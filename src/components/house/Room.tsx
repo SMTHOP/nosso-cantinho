@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DayPeriod } from '../../lib/dayPeriod';
 import type { Decor } from '../../lib/shop';
+import { GiftBox } from '../gifts/GiftArt';
 import { Ceiling, Corner, Curtains, Floor, Frame, Front, GLOWS, Lamp, Rug, Sofa, useSvgId, View, Wall } from './decor';
 
 interface Props {
@@ -18,6 +19,9 @@ interface Props {
   /** Bilhete mais novo: quando muda, o pet faz uma nova entrega. */
   newestLetter?: number;
   onLetterClick?: () => void;
+  /** Presentes que ainda não abri. */
+  wrappedGifts?: number;
+  onGiftClick?: () => void;
 }
 
 const SKY: Record<DayPeriod, [string, string]> = {
@@ -27,7 +31,7 @@ const SKY: Record<DayPeriod, [string, string]> = {
 };
 
 /** A sala da casinha, toda em SVG. viewBox 400×300. */
-export function Room({ period, decor = {}, pet, plant, petAwake, unreadLetters = 0, newestLetter, onLetterClick }: Props) {
+export function Room({ period, decor = {}, pet, plant, petAwake, unreadLetters = 0, newestLetter, onLetterClick, wrappedGifts = 0, onGiftClick }: Props) {
   const night = period === 'night';
   const delivering = unreadLetters > 0 && !!pet && !!petAwake;
   const [skyTop, skyBottom] = SKY[period];
@@ -120,6 +124,15 @@ export function Room({ period, decor = {}, pet, plant, petAwake, unreadLetters =
       {lit('quadro') && glowing.quadro}
       {lit('canto') && glowing.canto}
 
+      {wrappedGifts > 0 && (
+        <g transform="translate(46 284) scale(0.85)">
+          <SvgButton className="room-gift" label={wrappedGifts === 1 ? 'Abrir presente' : `Abrir presentes (${wrappedGifts} novos)`} onClick={onGiftClick}>
+            <GiftBox />
+            {wrappedGifts > 1 && <CountBadge x={30} y={-52} count={wrappedGifts} />}
+          </SvgButton>
+        </g>
+      )}
+
       <g transform="translate(200 268)">
         {delivering ? <Courier key={newestLetter} pet={pet} count={unreadLetters} onClick={onLetterClick} /> : pet}
         {unreadLetters > 0 && !delivering && (
@@ -161,14 +174,30 @@ function Courier({ pet, count, onClick }: { pet: ReactNode; count: number; onCli
   );
 }
 
-/** Área que abre o bilhete mais antigo: clicável e acessível por teclado. */
-function LetterButton({ className, count, onClick, children }: { className: string; count: number; onClick?: () => void; children: ReactNode }) {
+/** Abre o bilhete mais antigo. */
+function LetterButton({ count, ...rest }: { className: string; count: number; onClick?: () => void; children: ReactNode }) {
+  return <SvgButton label={count === 1 ? 'Abrir bilhetinho novo' : `Abrir bilhetinhos (${count} novos)`} {...rest} />;
+}
+
+function CountBadge({ x, y, count }: { x: number; y: number; count: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="9" fill="#b5545c" stroke="#fff" strokeWidth="1.5" />
+      <text textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
+        {count}
+      </text>
+    </g>
+  );
+}
+
+/** Área do desenho clicável e acessível por teclado. */
+function SvgButton({ className, label, onClick, children }: { className: string; label: string; onClick?: () => void; children: ReactNode }) {
   return (
     <g
       className={className}
       role="button"
       tabIndex={0}
-      aria-label={count === 1 ? 'Abrir bilhetinho novo' : `Abrir bilhetinhos (${count} novos)`}
+      aria-label={label}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -197,14 +226,7 @@ function Envelopes({ count }: { count: number }) {
           )}
         </g>
       ))}
-      {count > 1 && (
-        <g transform="translate(19 -12)">
-          <circle r="9" fill="#b5545c" stroke="#fff" strokeWidth="1.5" />
-          <text textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="#fff">
-            {count}
-          </text>
-        </g>
-      )}
+      {count > 1 && <CountBadge x={19} y={-12} count={count} />}
     </g>
   );
 }

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
 import { useAffections } from '../hooks/useAffections';
 import { useHearts } from '../hooks/useHearts';
+import { useGifts } from '../hooks/useGifts';
 import { useShop } from '../hooks/useShop';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
 import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
 import { AFFECTIONS, type AffectionKind } from '../lib/affection';
+import type { Gift, GiftKind } from '../lib/gifts';
 import { ITEM_LABEL, type Decor } from '../lib/shop';
 import { notifyPartner, refreshPush } from '../lib/push';
 import { isToday } from '../lib/time';
@@ -34,6 +36,8 @@ import { AffectionPanel } from '../components/affection/AffectionPanel';
 import { AffectionModal } from '../components/affection/AffectionModal';
 import { HeartCounter } from '../components/hearts/HeartCounter';
 import { HeartsModal } from '../components/hearts/HeartsModal';
+import { GiftModal } from '../components/gifts/GiftModal';
+import { GiftsPanel } from '../components/gifts/GiftsPanel';
 import { ShopPanel } from '../components/shop/ShopPanel';
 import { TabBar } from '../components/TabBar';
 
@@ -56,6 +60,8 @@ export function HomePage() {
   const affections = useAffections(me?.couple_id);
   const { hearts, refresh: refreshHearts } = useHearts(me?.couple_id);
   const { shop, refresh: refreshShop } = useShop(me?.couple_id);
+  const { gifts, refresh: refreshGifts, loadMore: loadMoreGifts } = useGifts(me?.couple_id);
+  const [openGift, setOpenGift] = useState<Gift | null>(null);
   const [showHearts, setShowHearts] = useState(false);
   const closeHearts = useCallback(() => setShowHearts(false), []);
   const localNow = useNow(30_000);
@@ -153,6 +159,42 @@ export function HomePage() {
     },
     [callRpc, me?.id],
   );
+
+  // ---- Presentes ----
+  const closeGift = useCallback(() => setOpenGift(null), []);
+  const sendGift = useCallback(
+    async (kind: GiftKind, message: string) => {
+      const ok = await run('send_gift', { p_kind: kind, p_message: message || null });
+      if (ok) {
+        notifyPartner('gift');
+        refreshGifts();
+      }
+      return ok;
+    },
+    [run, refreshGifts],
+  );
+  const unwrapGift = useCallback(
+    async (id: number) => {
+      const res = await callRpc('open_gift', { p_gift_id: id });
+      if (res.ok) notifyPartner('gift-opened');
+      refreshGifts();
+    },
+    [callRpc, refreshGifts],
+  );
+
+  // Com o app aberto: conta na tela que chegou presente ou que abriram o meu.
+  const partnerFirst = partner?.display_name ?? 'Seu amor';
+  const newestGift = gifts?.items.find((g) => g.sender_id !== myId && !g.opened_at)?.id ?? 0;
+  const lastOpened = gifts?.items.reduce((last, g) => (g.sender_id === myId && g.opened_at && g.opened_at > last ? g.opened_at : last), '') ?? '';
+  const knownGifts = useRef<{ newest: number; opened: string } | null>(null);
+  useEffect(() => {
+    if (!gifts) return;
+    const before = knownGifts.current;
+    if (before && newestGift > before.newest) showToast('Chegou um presente! 🎁', true);
+    else if (before && lastOpened > before.opened) showToast(`${partnerFirst} abriu o seu presente 🎀`, true);
+    knownGifts.current = { newest: Math.max(before?.newest ?? 0, newestGift), opened: lastOpened };
+  }, [gifts, newestGift, lastOpened, partnerFirst, showToast]);
+
   // ---- Carinhos ----
   const [affection, setAffection] = useState<AffectionScreen | null>(null);
   const closeAffection = useCallback(() => setAffection(null), []);
@@ -174,14 +216,14 @@ export function HomePage() {
   // juntaram) assim que não houver outra janela aberta, e avisa quem mandou.
   const lastShown = useRef(0);
   useEffect(() => {
-    if (!myId || affection || openNote || editingAvatar || showHearts || document.visibilityState !== 'visible') return;
+    if (!myId || affection || openNote || editingAvatar || showHearts || openGift || document.visibilityState !== 'visible') return;
     const waiting = affectionItems.filter((a) => a.sender_id !== myId && !a.seen_at && a.id > lastShown.current && a.kind in AFFECTIONS);
     if (!waiting.length) return;
     const [newest] = waiting;
     lastShown.current = newest.id;
     setAffection({ kind: newest.kind, mine: false, others: waiting.length - 1 });
     callRpc('mark_affections_seen', { p_up_to: newest.id }).then((res) => res.ok && notifyPartner('affection-seen'));
-  }, [myId, affectionItems, affection, openNote, editingAvatar, showHearts, callRpc]);
+  }, [myId, affectionItems, affection, openNote, editingAvatar, showHearts, openGift, callRpc]);
 
   // A outra pessoa viu o meu carinho com o app aberto: conta aqui na tela.
   const partnerDisplayName = partner?.display_name;
@@ -242,6 +284,7 @@ export function HomePage() {
   const myMood = home.moods.find((m) => m.user_id === me.id) ?? null;
   const unread = home.notes.filter((n) => n.author_id !== me.id && !n.read_at);
   const oldestUnread = unread[unread.length - 1];
+  const wrapped = gifts?.items.filter((g) => g.sender_id !== me.id && !g.opened_at) ?? [];
   const cactusAnim = anim && ['water', 'water_soggy', 'sun'].includes(anim.action) ? (anim.action as 'water') : null;
 
   const partnerName = partner?.display_name ?? 'a outra pessoa';
@@ -280,7 +323,7 @@ export function HomePage() {
       counter={hearts && <HeartCounter total={hearts.total} onClick={() => setShowHearts(true)} />}
       tabs={
         <TabBar
-          unread={unread.length}
+          unread={unread.length + wrapped.length}
           myMood={todayEmoji(myMood)}
           partnerMood={todayEmoji(partnerMood)}
           partnerName={partnerName}
@@ -299,6 +342,8 @@ export function HomePage() {
             unreadLetters={unread.length}
             newestLetter={unread[0]?.id}
             onLetterClick={() => oldestUnread && openLetter(oldestUnread)}
+            wrappedGifts={wrapped.length}
+            onGiftClick={() => setOpenGift(wrapped[wrapped.length - 1] ?? null)}
             pet={petSprite(decor, true)}
             plant={cactusSprite(decor, true)}
           />
@@ -350,6 +395,32 @@ export function HomePage() {
           ]}
         />
       </div>
+
+      {gifts && (pathname === '/bilhetes' || pathname === '/presentes') && (
+        <nav className="segments switcher" aria-label="Recados">
+          <NavLink to="/bilhetes" className="segment" aria-label={unread.length ? `Bilhetes (${unread.length} novos)` : undefined}>
+            💌 Bilhetes{unread.length > 0 && <span className="segment-dot" />}
+          </NavLink>
+          <NavLink to="/presentes" className="segment" aria-label={wrapped.length ? `Presentes (${wrapped.length} novos)` : undefined}>
+            🎁 Presentes{wrapped.length > 0 && <span className="segment-dot" />}
+          </NavLink>
+        </nav>
+      )}
+
+      {gifts && (
+        <div className="tab-panel" hidden={pathname !== '/presentes'}>
+          <GiftsPanel
+            gifts={gifts}
+            myId={me.id}
+            partnerName={partnerName}
+            now={localNow}
+            busy={busy}
+            onSend={sendGift}
+            onOpen={setOpenGift}
+            onMore={loadMoreGifts}
+          />
+        </div>
+      )}
 
       <div className="tab-panel" hidden={pathname !== '/bilhetes'}>
         {pathname === '/bilhetes' && <PushCard partnerName={partnerName} onMessage={showToast} />}
@@ -415,6 +486,21 @@ export function HomePage() {
           authorName={openNote.author_id === me.id ? 'Você' : (names[openNote.author_id] ?? 'Alguém')}
           now={localNow}
           onClose={closeLetter}
+        />
+      )}
+      {openGift && !openNote && (
+        <GiftModal
+          key={openGift.id}
+          gift={openGift}
+          mine={openGift.sender_id === me.id}
+          partnerName={partnerName}
+          now={localNow}
+          onUnwrap={() => unwrapGift(openGift.id)}
+          onGiveBack={() => {
+            closeGift();
+            navigate('/presentes');
+          }}
+          onClose={closeGift}
         />
       )}
       {affection && !openNote && (

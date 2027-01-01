@@ -66,6 +66,7 @@ Todo SQL fica versionado em `supabase/migrations/`, em ordem pelo nome:
 | `20261230001100_carinhos.sql` | carinhos com animação e aviso (`send_affection`, `mark_affections_seen`) |
 | `20261231001200_coracoes.sql` | corações: 20 por ação, por pessoa, por dia (`heart_earnings`, `heart_status`) |
 | `20270101001300_loja.sql` | loja: itens e preços, compras e decoração (`buy_item`, `set_decor`) |
+| `20270102001400_presentes.sql` | presentes com recado (`send_gift`, `open_gift`, estante `gift_shelf`) |
 
 **Opção A — SQL Editor (mais simples):** abra **SQL Editor → New query**, cole o
 conteúdo de cada arquivo **na ordem** e clique em **Run**. Cada arquivo roda uma vez só.
@@ -93,7 +94,7 @@ estiver num casal.
 ### 6. Conferir o Realtime
 A migration da Fase 2 adiciona `pets`, `cacti` e `care_log` à publicação
 `supabase_realtime`. Para conferir: **Database → Publications → supabase_realtime**
-deve listar `pets`, `cacti`, `care_log`, `moods`, `notes`, `affections`, `heart_earnings`, `heart_purchases` e `room_decor`. O Realtime respeita o RLS: cada pessoa só recebe
+deve listar `pets`, `cacti`, `care_log`, `moods`, `notes`, `affections`, `heart_earnings`, `heart_purchases`, `room_decor` e `gifts`. O Realtime respeita o RLS: cada pessoa só recebe
 eventos do próprio casal.
 
 ### 7. Publicar a função das notificações
@@ -190,13 +191,17 @@ de DELETE do Realtime não passam pelo RLS, então o app não depende deles).
 **Corações**: a moeda da casa, num cofrinho só do casal. Cada ação que dá certo
 rende 20 corações por pessoa, uma vez por dia (vira à meia-noite de Brasília):
 alimentar, brincar, carinho, dormir, acordar, regar na hora certa, pôr no sol,
-mandar bilhete, ler bilhete, contar o humor e cada um dos 6 carinhos. Regar
+mandar bilhete, ler bilhete, mandar e abrir presente, contar o humor e cada um dos 6 carinhos. Regar
 demais não rende. Os valores ficam em `private.heart_value`.
 
 **Loja**: decoração da sala, vaso do cacto e roupinhas do pet. A compra sai do
 cofrinho do casal e é para sempre; cada lugar mostra um item por vez e trocar é
 de graça. Preços em `shop_items`. Para criar um item: uma linha no SQL da loja,
 o nome em `src/lib/shop.ts` e o desenho em `components/house/decor.tsx` (ou `pet/PetWear.tsx`).
+
+**Presentes**: 12 mimos de graça, cada um com um recado padrão que a pessoa pode
+trocar pelo seu (até 140 letras). Chegam embrulhados na sala, só quem recebeu
+abre, e depois ficam na estante e no histórico. Freio de 5 por minuto.
 
 ## Estrutura
 
@@ -210,6 +215,7 @@ src/
   components/cactus/      cacto em SVG e painel
   components/mood/        escolha do humor do dia
   components/notes/       bilhetinhos e cartinha aberta
+  components/gifts/       presentes, embrulho e estante
   components/shop/        loja com a sala para experimentar
   components/hearts/      contador de corações e lista do dia
   components/             abas, botões, avatares, histórico, toast
