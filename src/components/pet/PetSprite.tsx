@@ -1,4 +1,5 @@
 import type { PetAction, PetMood, Species } from '../../lib/game';
+import { PetHead, PetNeck } from './PetWear';
 
 interface Props {
   species: Species;
@@ -6,6 +7,9 @@ interface Props {
   /** Ação recém-feita (anima por ~1,5s). A key muda a cada ação. */
   anim?: PetAction | null;
   animKey?: number;
+  /** Roupinhas da loja em uso. */
+  head?: string;
+  neck?: string;
 }
 
 interface Palette {
@@ -26,7 +30,7 @@ const PALETTES: Record<Species, Palette> = {
  * Pet desenhado em SVG. Origem (0,0) = chão, centro do pet.
  * O <g> externo é posicionado por quem usa; as animações CSS ficam nos <g> internos.
  */
-export function PetSprite({ species, mood, anim, animKey }: Props) {
+export function PetSprite({ species, mood, anim, animKey, head, neck }: Props) {
   const c = PALETTES[species];
   const sleeping = mood === 'dormindo';
 
@@ -49,6 +53,8 @@ export function PetSprite({ species, mood, anim, animKey }: Props) {
           <circle cx="0" cy="-54" r="24" fill={c.body} />
           {species === 'hamster' && <ellipse cx="0" cy="-46" rx="16" ry="11" fill={c.belly} />}
           <Face mood={mood} species={species} skin={c.body} />
+          <PetNeck id={neck} />
+          <PetHead id={head} />
         </g>
       </g>
 

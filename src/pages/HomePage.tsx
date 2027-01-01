@@ -4,10 +4,12 @@ import { useCouple } from '../hooks/useCouple';
 import { useHome } from '../hooks/useHome';
 import { useAffections } from '../hooks/useAffections';
 import { useHearts } from '../hooks/useHearts';
+import { useShop } from '../hooks/useShop';
 import { useNow } from '../hooks/useNow';
 import { dayPeriod } from '../lib/dayPeriod';
 import { SPECIES, type LogAction, type Mood, type Note, type Paper, type PetAction, type Species } from '../lib/game';
 import { AFFECTIONS, type AffectionKind } from '../lib/affection';
+import { ITEM_LABEL, type Decor } from '../lib/shop';
 import { notifyPartner, refreshPush } from '../lib/push';
 import { isToday } from '../lib/time';
 import { parseAvatar, type Avatar } from '../lib/avatar';
@@ -32,6 +34,7 @@ import { AffectionPanel } from '../components/affection/AffectionPanel';
 import { AffectionModal } from '../components/affection/AffectionModal';
 import { HeartCounter } from '../components/hearts/HeartCounter';
 import { HeartsModal } from '../components/hearts/HeartsModal';
+import { ShopPanel } from '../components/shop/ShopPanel';
 import { TabBar } from '../components/TabBar';
 
 interface AffectionScreen {
@@ -52,6 +55,7 @@ export function HomePage() {
   const home = useHome(me?.couple_id);
   const affections = useAffections(me?.couple_id);
   const { hearts, refresh: refreshHearts } = useHearts(me?.couple_id);
+  const { shop, refresh: refreshShop } = useShop(me?.couple_id);
   const [showHearts, setShowHearts] = useState(false);
   const closeHearts = useCallback(() => setShowHearts(false), []);
   const localNow = useNow(30_000);
@@ -101,10 +105,26 @@ export function HomePage() {
     async (fn: string, args?: Record<string, unknown>) => {
       const res = await callHomeRpc(fn, args);
       refreshHearts();
+      if (fn === 'buy_item' || fn === 'set_decor') await refreshShop();
       return res;
     },
-    [callHomeRpc, refreshHearts],
+    [callHomeRpc, refreshHearts, refreshShop],
   );
+
+  // Compra nova (minha ou da outra pessoa): o saldo mudou; se não fui eu, conta aqui.
+  const newestPurchase = shop?.purchases[0];
+  const lastPurchase = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!shop) return;
+    const id = newestPurchase?.item_id ?? null;
+    if (lastPurchase.current !== undefined && newestPurchase && id !== lastPurchase.current) {
+      refreshHearts();
+      if (newestPurchase.buyer_id !== myId) {
+        showToast(`${partner?.display_name ?? 'Seu amor'} comprou: ${ITEM_LABEL[newestPurchase.item_id] ?? 'uma novidade'} 🛍️`, true);
+      }
+    }
+    lastPurchase.current = id;
+  }, [shop, newestPurchase, myId, partner?.display_name, refreshHearts, showToast]);
   const run = useCallback(
     async (fn: string, args?: Record<string, unknown>): Promise<boolean> => {
       setBusy(true);
@@ -228,6 +248,31 @@ export function HomePage() {
   const partnerMood = home.moods.find((m) => m.user_id === partner?.id);
   const todayEmoji = (m: Mood | null | undefined) => (m && isToday(m.set_at, localNow) ? m.emoji : null);
 
+  const decor = shop?.decor ?? {};
+  const petSprite = (wear: Decor, animated: boolean) =>
+    adopted && pet ? (
+      <PetSprite
+        species={pet.species}
+        mood={pet.mood}
+        anim={animated ? petAnim : null}
+        animKey={!animated ? undefined : careAnim ? anim?.key : cheer ? -cheer : undefined}
+        head={wear.cabeca}
+        neck={wear.pescoco}
+      />
+    ) : null;
+  const cactusSprite = (wear: Decor, animated: boolean) =>
+    cactus ? (
+      <CactusSprite
+        stage={cactus.stage}
+        thirst={cactus.thirst}
+        hasFlower={cactus.has_flower}
+        inSun={cactus.in_sun}
+        anim={animated ? cactusAnim : null}
+        animKey={animated ? anim?.key : undefined}
+        pot={wear.vaso}
+      />
+    ) : null;
+
   // As abas ficam montadas (só escondidas): trocar de aba não perde o
   // bilhete que está sendo escrito nem recarrega nada.
   return (
@@ -239,6 +284,7 @@ export function HomePage() {
           myMood={todayEmoji(myMood)}
           partnerMood={todayEmoji(partnerMood)}
           partnerName={partnerName}
+          shop={!!shop}
         />
       }
     >
@@ -248,23 +294,13 @@ export function HomePage() {
         <div className="room-card">
           <Room
             period={period}
+            decor={decor}
             petAwake={adopted && !pet?.is_sleeping}
             unreadLetters={unread.length}
             newestLetter={unread[0]?.id}
             onLetterClick={() => oldestUnread && openLetter(oldestUnread)}
-            pet={adopted && pet ? <PetSprite species={pet.species} mood={pet.mood} anim={petAnim} animKey={careAnim ? anim?.key : cheer ? -cheer : undefined} /> : null}
-            plant={
-              cactus ? (
-                <CactusSprite
-                  stage={cactus.stage}
-                  thirst={cactus.thirst}
-                  hasFlower={cactus.has_flower}
-                  inSun={cactus.in_sun}
-                  anim={cactusAnim}
-                  animKey={anim?.key}
-                />
-              ) : null
-            }
+            pet={petSprite(decor, true)}
+            plant={cactusSprite(decor, true)}
           />
         </div>
 
@@ -345,6 +381,20 @@ export function HomePage() {
         {pathname === '/carinhos' && <PushCard partnerName={partnerName} onMessage={showToast} />}
       </div>
 
+      {pathname === '/loja' && shop && (
+        <div className="tab-panel">
+          <ShopPanel
+            shop={shop}
+            total={hearts?.total ?? 0}
+            species={adopted && pet ? pet.species : null}
+            busy={busy}
+            renderRoom={(d) => <Room period={period} decor={d} pet={petSprite(d, false)} plant={cactusSprite(d, false)} />}
+            onBuy={(item) => run('buy_item', { p_item: item })}
+            onUse={(slot, item) => run('set_decor', { p_slot: slot, p_item: item })}
+          />
+        </div>
+      )}
+
       <div className="tab-panel" hidden={pathname !== '/humor'}>
         <Avatars me={me} partner={partner} moods={home.moods} now={localNow} onEdit={() => setEditingAvatar(true)} />
         <MoodPicker
@@ -381,7 +431,7 @@ export function HomePage() {
         />
       )}
       {showHearts && hearts && (
-        <HeartsModal hearts={hearts} myId={me.id} partnerId={partner?.id} partnerName={partnerName} onClose={closeHearts} />
+        <HeartsModal hearts={hearts} myId={me.id} partnerId={partner?.id} partnerName={partnerName} onShop={shop ? () => { closeHearts(); navigate('/loja'); } : undefined} onClose={closeHearts} />
       )}
       <Toast toast={toast} />
     </Shell>

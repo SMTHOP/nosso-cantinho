@@ -7,6 +7,8 @@ interface Props {
   inSun: boolean;
   anim?: 'water' | 'water_soggy' | 'sun' | null;
   animKey?: number;
+  /** Vaso da loja em uso. */
+  pot?: string;
 }
 
 // Altura e largura do corpo por estágio
@@ -28,7 +30,7 @@ const INK = '#4a3f45';
 const POT_TOP = -24;
 
 /** Cacto em vaso. Origem (0,0) = base do vaso. */
-export function CactusSprite({ stage, thirst, hasFlower, inSun, anim, animKey }: Props) {
+export function CactusSprite({ stage, thirst, hasFlower, inSun, anim, animKey, pot }: Props) {
   const { h, w } = SIZE[stage];
   const { body, rib } = GREEN[thirst];
   const top = POT_TOP - h;
@@ -99,12 +101,39 @@ export function CactusSprite({ stage, thirst, hasFlower, inSun, anim, animKey }:
       </g>
 
       {/* vaso */}
-      <path d={`M-16 0 L-19 ${POT_TOP} H19 L16 0 Z`} fill={soggy ? '#b9735a' : '#d98c6a'} />
-      <rect x="-22" y={POT_TOP - 4} width="44" height="7" rx="2" fill={soggy ? '#a8664f' : '#c9785a'} />
-      <path d="M-8 -12 q8 4 16 0" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" fill="none" />
+      <Pot id={pot} soggy={soggy} />
 
       {soggy && <Drops />}
       {anim === 'water' || anim === 'water_soggy' ? <WateringCan key={`w${animKey}`} top={top} /> : null}
+    </g>
+  );
+}
+
+const POTS: Record<string, [string, string]> = {
+  vaso_rosa: ['#eda7ae', '#df8f98'],
+  vaso_bolinhas: ['#8fb4d6', '#789fc4'],
+  vaso_gatinho: ['#fffaf7', '#e6cfc0'],
+  vaso_ouro: ['#ecc05a', '#d5a23b'],
+};
+
+function Pot({ id, soggy }: { id?: string; soggy: boolean }) {
+  const [side, rim] = (id && POTS[id]) || (soggy ? ['#b9735a', '#a8664f'] : ['#d98c6a', '#c9785a']);
+  return (
+    <g>
+      {id === 'vaso_gatinho' && <path d={`M-21 ${POT_TOP} l2 -12 9 8z M21 ${POT_TOP} l-2 -12 -9 8z`} fill={rim} />}
+      <path d={`M-16 0 L-19 ${POT_TOP} H19 L16 0 Z`} fill={side} />
+      <rect x="-22" y={POT_TOP - 4} width="44" height="7" rx="2" fill={rim} />
+      {id === 'vaso_bolinhas' ? (
+        <g fill="#fff">{[[-11, -14], [0, -14], [11, -14], [-6, -6], [6, -6]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.2" />)}</g>
+      ) : id === 'vaso_gatinho' ? (
+        <g stroke={INK} strokeWidth="1.4" fill="none" strokeLinecap="round">
+          <path d="M-8 -12 q2 -3 4 0 M4 -12 q2 -3 4 0 M-2.5 -8 q1.2 2 2.5 0 q1.2 2 2.5 0 M-15 -9 l5 1 M15 -9 l-5 1" />
+        </g>
+      ) : id === 'vaso_ouro' ? (
+        <path d="M-12 -18 L-10 -4 M0 -11 l2 3 -2 3 -2 -3z" stroke="#fff3c9" strokeWidth="2.5" strokeLinecap="round" fill="#fff3c9" />
+      ) : (
+        <path d="M-8 -12 q8 4 16 0" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" fill="none" />
+      )}
     </g>
   );
 }

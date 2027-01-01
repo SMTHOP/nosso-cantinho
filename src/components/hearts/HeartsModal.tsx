@@ -6,11 +6,13 @@ interface Props {
   myId: string;
   partnerId: string | undefined;
   partnerName: string;
+  /** Ausente = loja ainda indisponível. */
+  onShop?: () => void;
   onClose: () => void;
 }
 
 /** O cofrinho do casal e a listinha do que ainda dá coração hoje. */
-export function HeartsModal({ hearts, myId, partnerId, partnerName, onClose }: Props) {
+export function HeartsModal({ hearts, myId, partnerId, partnerName, onShop, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,7 +59,10 @@ export function HeartsModal({ hearts, myId, partnerId, partnerName, onClose }: P
           </table>
         </div>
 
-        <button type="button" className="btn btn-primary" onClick={onClose}>Fechar</button>
+        <div className="row">
+          {onShop && <button type="button" className="btn btn-primary" onClick={onShop}>Ir à loja 🛍️</button>}
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Fechar</button>
+        </div>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ export function App() {
               <Route path="/bilhetes" />
               <Route path="/carinhos" />
               <Route path="/humor" />
+              <Route path="/loja" />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

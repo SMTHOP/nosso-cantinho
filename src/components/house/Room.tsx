@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
 import type { DayPeriod } from '../../lib/dayPeriod';
+import type { Decor } from '../../lib/shop';
+import { Ceiling, Corner, Curtains, Floor, Frame, Front, GLOWS, Lamp, Rug, Sofa, useSvgId, View, Wall } from './decor';
 
 interface Props {
   period: DayPeriod;
+  /** Itens da loja em uso. */
+  decor?: Decor;
   /** Desenhado no tapete (o pet). Origem = chão no centro do tapete. */
   pet?: ReactNode;
   /** Desenhado no parapeito da janela (o cacto). */
@@ -23,10 +27,19 @@ const SKY: Record<DayPeriod, [string, string]> = {
 };
 
 /** A sala da casinha, toda em SVG. viewBox 400×300. */
-export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLetter, onLetterClick }: Props) {
+export function Room({ period, decor = {}, pet, plant, petAwake, unreadLetters = 0, newestLetter, onLetterClick }: Props) {
   const night = period === 'night';
   const delivering = unreadLetters > 0 && !!pet && !!petAwake;
   const [skyTop, skyBottom] = SKY[period];
+  // A loja mostra uma segunda sala: cada uma precisa dos próprios ids.
+  const sky = useSvgId('sky');
+  const glow = useSvgId('glow');
+  const glowing = {
+    teto: <Ceiling id={decor.teto} night={night} />,
+    quadro: <Frame id={decor.quadro} night={night} />,
+    canto: <Corner id={decor.canto} night={night} />,
+  };
+  const lit = (slot: keyof typeof glowing) => night && GLOWS.has(decor[slot] ?? '');
 
   return (
     <svg
@@ -36,28 +49,22 @@ export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLe
       aria-label={night ? 'A casinha à noite, com o abajur aceso' : 'A casinha durante o dia'}
     >
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={skyTop} />
           <stop offset="1" stopColor={skyBottom} />
         </linearGradient>
-        <radialGradient id="lamp-glow">
+        <radialGradient id={glow}>
           <stop offset="0" stopColor="#ffe9a8" stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* parede e piso */}
-      <rect width="400" height="214" className="wall" />
-      <path d="M0 40 H400" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" />
-      <rect y="214" width="400" height="86" className="floor" />
-      {[240, 266].map((y) => (
-        <path key={y} d={`M0 ${y} H400`} className="floor-line" />
-      ))}
-      <rect y="208" width="400" height="8" className="baseboard" />
+      <Wall id={decor.parede} />
+      <Floor id={decor.piso} />
 
       {/* janela */}
       <g transform="translate(36 34)">
-        <rect width="116" height="104" rx="8" fill="url(#sky)" />
+        <rect width="116" height="104" rx="8" fill={`url(#${sky})`} />
         {period === 'day' && (
           <g>
             <circle cx="88" cy="26" r="12" fill="#ffe08a" className="sun" />
@@ -83,12 +90,10 @@ export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLe
             ))}
           </g>
         )}
+        <View id={decor.vista} period={period} />
         <path d="M58 0 V104 M0 52 H116" stroke="#fffaf7" strokeWidth="5" />
         <rect width="116" height="104" rx="8" fill="none" stroke="#fffaf7" strokeWidth="7" />
-        {/* cortinas */}
-        <path d="M-10 -8 h30 q-8 40 -2 112 h-28 z" className="curtain" />
-        <path d="M126 -8 h-30 q8 40 2 112 h28 z" className="curtain" />
-        <rect x="-12" y="-12" width="140" height="6" rx="3" fill="#b5838d" />
+        <Curtains id={decor.cortina} />
         {/* parapeito */}
         <rect x="-8" y="104" width="132" height="8" rx="3" fill="#fffaf7" />
       </g>
@@ -96,38 +101,24 @@ export function Room({ period, pet, plant, petAwake, unreadLetters = 0, newestLe
       {/* cacto no parapeito */}
       <g transform="translate(94 138) scale(1.2)">{plant}</g>
 
-      {/* quadrinho */}
-      <g transform="translate(206 52)">
-        <rect width="46" height="38" rx="4" fill="#fffaf7" stroke="#d8b4a0" strokeWidth="4" />
-        <path d="M23 30 s-12 -7 -12 -14 a6 6 0 0 1 12 -3 a6 6 0 0 1 12 3 c0 7 -12 14 -12 14z" fill="#e5989b" />
-      </g>
+      {!lit('teto') && glowing.teto}
+      {!lit('quadro') && glowing.quadro}
+      <Sofa id={decor.sofa} />
 
-      {/* sofá */}
-      <g transform="translate(186 132)">
-        <rect x="6" y="0" width="140" height="52" rx="18" className="sofa-back" />
-        <rect x="0" y="40" width="152" height="40" rx="14" className="sofa-seat" />
-        <rect x="-6" y="30" width="26" height="50" rx="12" className="sofa-arm" />
-        <rect x="132" y="30" width="26" height="50" rx="12" className="sofa-arm" />
-        <rect x="30" y="22" width="34" height="26" rx="10" fill="#f6d6d6" />
-        <rect x="14" y="78" width="8" height="8" rx="2" fill="#a07a66" />
-        <rect x="130" y="78" width="8" height="8" rx="2" fill="#a07a66" />
-      </g>
+      {night && <circle cx="366" cy="110" r="70" fill={`url(#${glow})`} className="lamp-glow" />}
+      <Lamp id={decor.luminaria} night={night} />
 
-      {/* abajur */}
-      <g transform="translate(366 92)">
-        {night && <circle cx="0" cy="18" r="70" fill="url(#lamp-glow)" className="lamp-glow" />}
-        <rect x="-2" y="20" width="4" height="100" fill="#a07a66" />
-        <ellipse cx="0" cy="122" rx="14" ry="4" fill="#a07a66" />
-        <path d="M-20 22 L-12 0 H12 L20 22 Z" className={night ? 'lamp-shade lamp-shade--on' : 'lamp-shade'} />
-      </g>
-
-      {/* tapete */}
-      <ellipse cx="200" cy="262" rx="120" ry="26" className="rug" />
-      <ellipse cx="200" cy="262" rx="104" ry="20" fill="none" className="rug-border" />
+      <Rug id={decor.tapete} />
+      {!lit('canto') && glowing.canto}
+      <Front id={decor.frente} />
 
       {/* penumbra da noite: escurece a sala, mas não a luz do abajur */}
       {night && <rect width="400" height="300" className="night-shade" />}
-      {night && <circle cx="366" cy="110" r="60" fill="url(#lamp-glow)" opacity="0.6" />}
+      {night && <circle cx="366" cy="110" r="60" fill={`url(#${glow})`} opacity="0.6" />}
+      {/* o que brilha no escuro fica por cima da penumbra */}
+      {lit('teto') && glowing.teto}
+      {lit('quadro') && glowing.quadro}
+      {lit('canto') && glowing.canto}
 
       <g transform="translate(200 268)">
         {delivering ? <Courier key={newestLetter} pet={pet} count={unreadLetters} onClick={onLetterClick} /> : pet}

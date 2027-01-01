@@ -628,3 +628,40 @@ input:focus-visible { outline: 3px solid rgb(229 152 155 / 0.35); border-color: 
 .hearts-list .hearts-group { padding-top: 0.7rem; font-size: 0.8rem; font-weight: 650; color: var(--muted); }
 .heart-mark { font-size: 1.25rem; line-height: 1; color: #d9c3bd; }
 .heart-mark.is-done { color: var(--primary-dark); }
+
+/* ================= Loja ================= */
+/* A sala fica presa no topo para experimentar enquanto se rola a lista. */
+.shop-stage { position: sticky; top: calc(max(0.6rem, env(safe-area-inset-top)) + 2.9rem); z-index: 3; padding: 0; overflow: hidden; }
+.shop-room { background: #e2c2a6; }
+.shop-room .room { width: min(100%, 36dvh * 400 / 278); margin: 0 auto; }
+.shop-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 56px; padding: 0.4rem 0.9rem; }
+.shop-bar .muted { text-align: right; }
+.shop-bar .btn { padding: 0.55rem 1rem; white-space: nowrap; }
+.shop-missing { color: var(--error); font-weight: 650; font-size: 0.9rem; white-space: nowrap; }
+
+.shop-slots { display: flex; gap: 0.4rem; overflow-x: auto; margin: 0 -1rem; padding: 0.2rem 1rem; scrollbar-width: none; }
+.shop-slots::-webkit-scrollbar { display: none; }
+.shop-slot {
+  flex: none; font: inherit; font-size: 0.85rem; color: var(--text); min-height: 40px; padding: 0 0.85rem;
+  background: #fff; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.shop-slot[aria-pressed='true'] { background: #fbdcdc; border-color: var(--primary); font-weight: 650; }
+
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; }
+.shop-item {
+  font: inherit; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  padding: 0.35rem 0.35rem 0.5rem; background: #fff; border: 2px solid var(--border); border-radius: 16px; cursor: pointer;
+}
+.shop-item[aria-pressed='true'] { border-color: var(--primary-dark); background: #fff3f3; }
+.shop-slot:focus-visible, .shop-item:focus-visible { outline: 3px solid rgb(229 152 155 / 0.6); outline-offset: 1px; }
+.shop-thumb { aspect-ratio: 4 / 3; border-radius: 11px; background: #f8ece5; }
+.shop-thumb * { animation: none !important; }
+.shop-name { font-size: 0.8rem; font-weight: 600; line-height: 1.2; text-align: center; margin-top: 0.2rem; }
+.shop-tag { font-size: 0.78rem; color: var(--error); font-weight: 650; margin-top: auto; }
+.shop-tag.is-owned { color: var(--muted); font-weight: 400; }
+
+.fire { transform-box: fill-box; transform-origin: center bottom; animation: fire 0.9s ease-in-out infinite; }
+.fish { animation: fish 7s ease-in-out infinite; }
+.fish--b { animation-duration: 9s; animation-direction: reverse; }
+@keyframes fire { 30% { transform: scale(0.94, 1.08); } 65% { transform: scale(1.05, 0.93); } }
+@keyframes fish { 50% { transform: translateX(-16px); } }

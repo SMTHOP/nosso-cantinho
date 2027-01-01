@@ -25,6 +25,9 @@ Todas as tabelas do schema `public` têm RLS **ativo**. Nenhuma política usa
 | `moods` | ✅ | só humores do casal | ❌ só via RPC |
 | `notes` | ✅ | só bilhetes do casal | ❌ só via RPC |
 | `heart_earnings` | ✅ | só os corações do casal | ❌ só via trigger das ações |
+| `shop_items` | ✅ | o catálogo, só para quem tem casal | ❌ só pelo SQL Editor |
+| `heart_purchases` | ✅ | só as compras do casal | ❌ só via RPC |
+| `room_decor` | ✅ | só a decoração do casal | ❌ só via RPC |
 
 | View | Respeita RLS |
 |---|---|

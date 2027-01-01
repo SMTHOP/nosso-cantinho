@@ -6,10 +6,12 @@ interface Props {
   myMood: string | null;
   partnerMood: string | null;
   partnerName: string;
+  /** A loja só aparece depois que os dados dela chegam. */
+  shop: boolean;
 }
 
 /** Menu fixo embaixo. A aba de humor já mostra o emoji de hoje, sem abrir. */
-export function TabBar({ unread, myMood, partnerMood, partnerName }: Props) {
+export function TabBar({ unread, myMood, partnerMood, partnerName, shop }: Props) {
   const moodLabel = [
     myMood ? `você está ${myMood}` : 'você ainda não contou',
     partnerMood && `${partnerName} está ${partnerMood}`,
@@ -28,9 +30,10 @@ export function TabBar({ unread, myMood, partnerMood, partnerName }: Props) {
         badge={unread > 0 && <span className="tab-badge">{unread > 9 ? '9+' : unread}</span>}
       />
       <Tab to="/carinhos" label="Carinhos" icon="🤗" />
+      {shop && <Tab to="/loja" label="Loja" icon="🛍️" />}
       <Tab
         to="/humor"
-        label={myMood ? 'Humor' : 'Seu humor?'}
+        label={myMood ? 'Humor' : 'Humor?'}
         aria={`Humor: ${moodLabel}`}
         icon={myMood ?? <span className="tab-mood-empty">+</span>}
         badge={partnerMood && <span className="tab-partner-mood">{partnerMood}</span>}

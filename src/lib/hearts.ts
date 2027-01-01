@@ -10,7 +10,7 @@ export type HeartAction =
 export const HEARTS_PER_ACTION = 20;
 
 export interface HeartStatus {
-  /** Saldo do casal. */
+  /** Saldo do casal: ganhos menos compras. */
   total: number;
   /** O que cada um já ganhou hoje (dia de Brasília). */
   today: { user_id: string; action: HeartAction }[];
