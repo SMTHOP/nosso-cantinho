@@ -35,43 +35,45 @@ export function ShopPanel({ shop, total, species, busy, renderRoom, onBuy, onUse
   const done = (ok: boolean) => ok && setTrying(undefined);
 
   return (
-    <>
-      <section className="card shop-stage">
-        <div className="shop-room">{renderRoom(preview)}</div>
-        <div className="shop-bar" aria-live="polite">
-          <strong>{item ? ITEM_LABEL[item.id] : slot.original}</strong>
-          {selected === inUse ? (
-            <span className="muted small">{selected ? 'em uso' : 'toque em um item para experimentar'}</span>
-          ) : !item || owned.has(item.id) ? (
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={async () => done(await onUse(slot.id, item?.id ?? null))}>
-              Usar
-            </button>
-          ) : missing > 0 ? (
-            <span className="shop-missing">Faltam {missing.toLocaleString('pt-BR')} 💗</span>
-          ) : (
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={async () => done(await onBuy(item.id))}>
-              Comprar · {item.price.toLocaleString('pt-BR')} 💗
-            </button>
-          )}
-        </div>
-      </section>
+    <div className="shop">
+      <div className="shop-head">
+        <section className="card shop-stage">
+          <div className="shop-room">{renderRoom(preview)}</div>
+          <div className="shop-bar" aria-live="polite">
+            <strong>{item ? ITEM_LABEL[item.id] : slot.original}</strong>
+            {selected === inUse ? (
+              <span className="muted small">{selected ? 'em uso' : 'toque em um item para experimentar'}</span>
+            ) : !item || owned.has(item.id) ? (
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={async () => done(await onUse(slot.id, item?.id ?? null))}>
+                Usar
+              </button>
+            ) : missing > 0 ? (
+              <span className="shop-missing">Faltam {missing.toLocaleString('pt-BR')} 💗</span>
+            ) : (
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={async () => done(await onBuy(item.id))}>
+                Comprar · {item.price.toLocaleString('pt-BR')} 💗
+              </button>
+            )}
+          </div>
+        </section>
 
-      <div className="shop-slots" role="group" aria-label="Lugar da casinha">
-        {slots.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className="shop-slot"
-            aria-pressed={s.id === slot.id}
-            onClick={(e) => {
-              setSlotId(s.id);
-              setTrying(undefined);
-              e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
-            }}
-          >
-            <span aria-hidden="true">{s.emoji}</span> {s.label}
-          </button>
-        ))}
+        <div className="shop-slots" role="group" aria-label="Lugar da casinha">
+          {slots.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="shop-slot"
+              aria-pressed={s.id === slot.id}
+              onClick={(e) => {
+                setSlotId(s.id);
+                setTrying(undefined);
+                e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
+              }}
+            >
+              <span aria-hidden="true">{s.emoji}</span> {s.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="shop-grid">
@@ -91,7 +93,7 @@ export function ShopPanel({ shop, total, species, busy, renderRoom, onBuy, onUse
           </ItemCard>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
